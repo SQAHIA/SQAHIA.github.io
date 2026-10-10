@@ -65,6 +65,12 @@ describe("product enterprise page tree", () => {
     expect(viteConfigSource).toContain("strictPort: true");
   });
 
+  it("wraps route changes in a calm, reduced-motion-aware transition", () => {
+    expect(appSource).toContain("AnimatePresence");
+    expect(appSource).toContain("page-transition-shell");
+    expect(appSource).toContain("useReducedMotion");
+  });
+
   it("connects the news overview to an archive and a non-fabricated detail record", () => {
     ["title: \"News Archive\", href: \"/news/archive\"", "title: \"News Archive Setup\", href: \"/news/archive-setup\"", "SITE UPDATE / 2026-08-26"].forEach((term) => {
       expect(corporateSource).toContain(term);
