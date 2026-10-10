@@ -179,4 +179,4 @@
 - [x] /researchにProject:MateMatikaのアーカイブ記録を追加する。
 - [x] Project:MateMatikaの隣に「開発中止」ログを表示する。
 - [x] MMka_5_SEP_large_minimal_update.zipへのアーカイブ導線を追加する。
-- [ ] GitHub Pages公開後のアーカイブURLと研究ページ表示を確認する。
+- [x] GitHub Pages公開後のアーカイブURLと研究ページ表示を確認する。
