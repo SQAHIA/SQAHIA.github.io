@@ -186,10 +186,10 @@ export const commonTermsMarkdown = String.raw`# SQAHIA Digital 共通利用規�
 
 ## 第8章　運営者情報
 
-- **事業者名：** SQAHIA Digital
-- **代表者：** ［代表者名を記載］
-- **公式ウェブサイト：** ［公式サイトURLを記載］
-- **お問い合わせ先：** ［お問い合わせフォームまたはメールアドレスを記載］
+- **事業者名：** SQAHIA Digital（スカヒアデジタル）
+- **代表者：** 日吉来晏
+- **公式ウェブサイト：** SQAHIA Digital公式サイト
+- **お問い合わせ先：** 公式お問い合わせフォーム（https://forms.cloud.microsoft/r/TeYnafGRUr）
 - **制定日：** 2026年10月10日
 
 以上

@@ -11,6 +11,7 @@ const viteConfigSource = readFileSync(resolve(projectRoot, "vite.config.ts"), "u
 const indexCssSource = readFileSync(resolve(projectRoot, "client/src/index.css"), "utf8");
 const termsSource = readFileSync(resolve(projectRoot, "client/src/content/terms.ts"), "utf8");
 const privacySource = readFileSync(resolve(projectRoot, "client/src/content/privacy.ts"), "utf8");
+const careersSource = readFileSync(resolve(projectRoot, "client/src/content/careers.ts"), "utf8");
 
 describe("product enterprise page tree", () => {
   it("registers primary product-enterprise routes", () => {
@@ -28,6 +29,23 @@ describe("product enterprise page tree", () => {
   it("links the homepage to the product and ecosystem records", () => {
     ["HeraixOS Kub", "Heraix IGRAC", "Heraklion", "/technology-map"].forEach((term) => {
       expect(homeSource).toContain(term);
+    });
+  });
+
+  it("publishes the supplied current company facts without inventing private details", () => {
+    ["SQAHIA Digital（スカヒアデジタル）", "日吉来晏", "個人事業主", "静岡県沼津市", "2025年12月25日", "2028年12月25日", "070-（非公開）", "問い合わせ受付時間", "事業開始日"].forEach((term) => {
+      expect(corporateSource).toContain(term);
+    });
+    expect(corporateSource).toContain('value: "非公開"');
+  });
+
+  it("keeps the supplied careers catalog clearly in preparation status", () => {
+    expect(corporateSource).toContain("careerRoles");
+    expect(corporateSource).toContain("20 ROLES / NOT OPEN YET");
+    expect(careersSource).toContain("export const careerRoles");
+    expect(careersSource.match(/id: \d+/g)?.length).toBe(20);
+    ["募集準備中", "将来募集予定", "制度準備中", "Garageメンバー", "ソフトウェアエンジニア", "Project：TBL"].forEach((term) => {
+      expect(careersSource).toContain(term);
     });
   });
 
@@ -92,6 +110,10 @@ describe("product enterprise page tree", () => {
     });
     expect(corporateSource).toContain("commonTermsMarkdown");
     expect(corporateSource).toContain("status: \"CURRENT\"");
+    ["日吉来晏", "SQAHIA Digital（スカヒアデジタル）", "https://forms.cloud.microsoft/r/TeYnafGRUr"].forEach((term) => {
+      expect(termsSource).toContain(term);
+    });
+    expect(termsSource).not.toContain("［代表者名を記載］");
   });
 
   it("publishes the attached full privacy policy", () => {
@@ -101,6 +123,9 @@ describe("product enterprise page tree", () => {
     expect(corporateSource).toContain("privacyPolicyMarkdown");
     expect(corporateSource).toContain('english: "PRIVACY POLICY"');
     expect(corporateSource).toContain("items: { title: string; bullets: string[] }[]");
+    ["日吉来晏", "静岡県沼津市", "https://forms.cloud.microsoft/r/TeYnafGRUr"].forEach((term) => {
+      expect(privacySource).toContain(term);
+    });
   });
 
   it("normalizes trailing slashes so /terms/ does not fall back to About", () => {

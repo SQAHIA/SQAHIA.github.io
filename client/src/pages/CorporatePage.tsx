@@ -22,6 +22,7 @@ import { useState } from "react";
 import { useLocation } from "wouter";
 import { privacyPolicyMarkdown } from "@/content/privacy";
 import { commonTermsMarkdown } from "@/content/terms";
+import { careerRoles } from "@/content/careers";
 
 type Status = "CURRENT" | "FUTURE PLAN" | "PREPARING";
 type Child = { title: string; href: string; status: Status; description: string };
@@ -47,6 +48,7 @@ type PageData = {
   specifications?: { title: string; description: string; groups: { label: string; value: string; note?: string }[]; cta?: { href: string; label: string } };
   garageSystem?: { intro: string; stages: { label: string; english: string; detail: string; bullets: string[] }[]; roles: { label: string; detail: string }[]; outcomes: { label: string; detail: string }[]; cta: { href: string; label: string; note: string } };
   researchRecords?: { title: string; eyebrow: string; status: string; description: string; log: string; archiveHref?: string; archiveLabel?: string }[];
+  careers?: boolean;
 };
 
 const aboutChildren: Child[] = [
@@ -139,22 +141,25 @@ const pages: Record<string, PageData> = {
   },
   "/about/company": {
     section: "ABOUT", code: "01.4", trail: "ABOUT / COMPANY", title: "現在地を、\n正確に伝える。", english: "COMPANY", status: "CURRENT",
-    lead: "SQAHIA Digitalは現在、個人事業主として活動しています。法人化に向けた情報は、予定として明確に区別して公開します。",
-    body: "法人化、資本金、人員構成、部門編成に関する情報は、投資家向け事業計画書における将来計画です。確定した情報が整い次第、このページを公式の会社情報として更新します。",
-    principles: [{ label: "NAME", text: "SQAHIA Digital" }, { label: "STATUS", text: "個人事業主（現在）" }, { label: "FUTURE", text: "2028年の法人化を予定" }], note: "設立予定日および所在地は、登記完了前の予定情報です。登記情報、適格請求書発行事業者番号などは、確定後に更新します。",
+    lead: "SQAHIA Digital（スカヒアデジタル）は、エンターテイメントを主軸にソフトウェア開発とSPDEによるデータ収集にも取り組む、現在は個人事業主の活動体です。",
+    body: "事業開始日は2025年12月25日です。現在の事業形態、代表者、公開所在地などの確定情報と、法人化に向けた将来計画を分けて掲載します。電話番号と受付時間は非公開です。",
+    principles: [{ label: "NAME", text: "SQAHIA Digital（スカヒアデジタル）" }, { label: "STATUS", text: "個人事業主（現在）" }, { label: "START", text: "2025年12月25日に事業開始" }], note: "法人化予定日は2028年12月25日です。法人化前のため、法人番号、資本金、登記上の本店所在地などは未確定・未掲載です。",
     corporateInfo: [
-      { label: "事業者名", value: "SQAHIA Digital", detail: "現在の事業者名" },
-      { label: "代表者", value: "HRことSQAHIA", detail: "代表者名" },
+      { label: "正式名称", value: "SQAHIA Digital（スカヒアデジタル）", detail: "現在の事業者名" },
+      { label: "代表者", value: "日吉来晏", detail: "公開表記：日吉来晏" },
       { label: "現在の事業形態", value: "個人事業主", detail: "現在の公式情報" },
-      { label: "所在地", value: "静岡県........", detail: "詳細所在地は公開方針確定後に更新予定" },
-      { label: "設立予定日", value: "2028年12月25日", detail: "法人化に向けた予定日", future: true },
+      { label: "所在地", value: "静岡県沼津市", detail: "公開範囲：市まで" },
+      { label: "事業開始日", value: "2025年12月25日", detail: "現在の活動開始日" },
+      { label: "法人化予定日", value: "2028年12月25日", detail: "法人化に向けた将来計画", future: true },
+      { label: "公式連絡先", value: "070-（非公開）", detail: "電話番号の全体は公開していません" },
+      { label: "問い合わせ受付時間", value: "非公開", detail: "公式フォームをご利用ください" },
     ],
   },
   "/about/history": {
     section: "ABOUT", code: "01.5", trail: "ABOUT / HISTORY", title: "記録を残し、\n次の判断へ。", english: "HISTORY", status: "CURRENT",
     lead: "SQAHIA Digitalの歩みは、公開できる事実と計画の更新を、時系列で記録していきます。",
     body: "現在公開している記録は、2026年8月15日に策定した事業計画書です。個別のプロジェクト、事業開始、法人化などの節目は、事実が確定した時点で追加します。",
-    principles: [{ label: "2026.08.15", text: "SQAHIA Digital事業計画書を策定。" }, { label: "NEXT", text: "法人化に向けた計画を公開・更新。" }, { label: "ARCHIVE", text: "活動記録は確定次第追加予定。" }],
+    principles: [{ label: "2025.12.25", text: "SQAHIA Digitalとして事業を開始。" }, { label: "2026.08.15", text: "SQAHIA Digital事業計画書を策定。" }, { label: "NEXT", text: "法人化に向けた計画を公開・更新。" }],
   },
   "/about/organization": {
     section: "ABOUT", code: "01.6", trail: "ABOUT / ORGANIZATION", title: "小さく始め、\n深く編成する。", english: "ORGANIZATION", status: "FUTURE PLAN",
@@ -243,7 +248,7 @@ const pages: Record<string, PageData> = {
   "/news": { section: "NEWS", code: "06", trail: "SQAHIA DIGITAL / NEWS", title: "変化を、\n正式に知らせる。", english: "NEWS", status: "PREPARING", lead: "SQAHIA Digitalの公式ニュースアーカイブを準備しています。", body: "会社情報、製品公開、研究発表、採用、イベントなどの確定情報は、このページで時系列にお知らせします。現在、公開できるニュースはありません。", principles: [{ label: "OFFICIAL", text: "確定情報の一次発信。" }, { label: "ARCHIVE", text: "発表の履歴を保存。" }, { label: "UPDATE", text: "公開時に順次掲載。" }], children: [{ title: "News Archive", href: "/news/archive", status: "PREPARING", description: "記事公開に向けた公式アーカイブの構造。" }] },
   "/news/archive": { section: "NEWS", code: "06.1", trail: "NEWS / ARCHIVE", title: "発表を、\n後から辿れる形へ。", english: "NEWS ARCHIVE", status: "PREPARING", lead: "ニュース記事を、公式記録として公開・更新するためのアーカイブです。", body: "製品・会社に関する正式発表は準備中です。初回の正式発表以降は、公開日、対象プロダクト、本文、関連リンク、更新履歴を記事単位で掲載します。", principles: [{ label: "DATE", text: "公開日を記録する。" }, { label: "SOURCE", text: "一次情報を明示する。" }, { label: "REVISION", text: "更新履歴を残す。" }], children: [{ title: "News Archive Setup", href: "/news/archive-setup", status: "CURRENT", description: "公式記録の公開形式を整備したサイト更新。" }] },
   "/news/archive-setup": { section: "NEWS", code: "06.1.1", trail: "NEWS / ARCHIVE / SETUP", title: "News Archiveの\n公開準備について。", english: "SITE UPDATE / 2026-08-26", status: "CURRENT", lead: "SQAHIA Digitalは、製品・研究・会社情報の正式な発表を記録するNews Archiveの公開形式を整備しました。", body: "このページは、ニュース記事詳細の公開形式を示す初回のサイト更新記録です。HeraixOS Kub、Heraklion、Project：TBLなどの製品・プロジェクトに関する具体的な発表は、本記録には含みません。確定した情報だけを、今後の記事として掲載します。", principles: [{ label: "DATE", text: "2026年8月26日" }, { label: "SCOPE", text: "News Archiveの公開形式。" }, { label: "NEXT", text: "確定情報から記事を追加。" }], note: "本記事はサイト構造の更新記録です。製品の一般提供、リリース日、技術仕様、協業発表を意味するものではありません。" },
-  "/careers": { section: "CAREERS", code: "07", trail: "SQAHIA DIGITAL / CAREERS", title: "次の体験を、\n一緒につくる。", english: "CAREERS", status: "PREPARING", lead: "SQAHIA Digitalは、エンターテイメントを中心に、ソフトウェア開発とSPDEのためのデータ収集にも取り組んでいます。現在は、最初の仲間を迎えるための準備期間です。", body: "公開中の募集職種・採用条件はまだありません。未熟さと無邪気さを大切にしながら、面白いと思う方向へ試し、作品と技術を育てる人を迎えられる体制を整えています。募集開始後は、①募集内容の公開、②応募、③作品や考えを聞く対話、④お互いの判断、という順で参加を進めます。役割、働き方、選考の流れ、応募条件はこのページで正式に案内します。", principles: [{ label: "WHO", text: "面白いを起点に、まず試せる人。" }, { label: "HOW", text: "未熟さを学びに、無邪気さを行動に変える。" }, { label: "WHEN", text: "体制と募集条件が整い次第、公開。" }], note: "現在は募集準備中です。採用開始前の個別応募・書類受付は行っていません。" },
+  "/careers": { section: "CAREERS", code: "07", trail: "SQAHIA DIGITAL / CAREERS", title: "次の体験を、\n一緒につくる。", english: "CAREERS", status: "PREPARING", lead: "SQAHIA Digitalは、エンターテイメントを中心に、ソフトウェア開発とSPDEのためのデータ収集にも取り組んでいます。現在は、最初の仲間を迎えるための準備期間です。", body: "募集職種の一覧は公開していますが、応募受付と正式な採用条件の提示はまだ開始していません。未熟さと無邪気さを大切にしながら、面白いと思う方向へ試し、作品と技術を育てる人を迎えられる体制を整えています。応募受付を開始する場合は、募集状態、契約形態、報酬、選考条件を個別に更新します。", principles: [{ label: "WHO", text: "面白いを起点に、まず試せる人。" }, { label: "HOW", text: "未熟さを学びに、無邪気さを行動に変える。" }, { label: "WHEN", text: "体制と募集条件が整い次第、受付開始。" }], careers: true, note: "募集職種の一覧を公開しました。各職種は募集準備中・将来募集予定・制度準備中のいずれかで、現在すべての職種が募集中という意味ではありません。" },
   "/contact": {
     section: "CONTACT", code: "08", trail: "SQAHIA DIGITAL / CONTACT", title: "正しい窓口へ、\n正確に届ける。", english: "CONTACT", status: "PREPARING",
     lead: "事業、報道、採用、一般のお問い合わせを、専用フォームで受け付けています。",
@@ -301,6 +306,8 @@ export default function CorporatePage() {
             <section className="section-artifact" aria-label={`${page.section}の編集図`}><div className="artifact-heading"><p>FIELD NOTE / {page.section}</p><span>{page.code}</span></div><div className="artifact-map">{page.principles.map((principle, index) => <div key={principle.label} className="artifact-node"><span>0{index + 1}</span><div><p>{principle.label}</p><strong>{principle.text}</strong></div></div>)}<i className="artifact-beam" /></div><p className="artifact-caption">{page.section === "ABOUT" ? "楽しさ、技術、観察を結び、次の体験へ。" : page.section === "BUSINESS" ? "体験をつくり、技術を育て、次を探る。" : page.section === "TECHNOLOGY" ? "試し、記録し、次の表現を可能にする。" : "つくる前と、公開した後をつなぐ記録。"}</p></section>
 
             {page.corporateInfo && <section className="mt-20"><div className="flex items-end justify-between border-b border-[#121416]/20 pb-4"><div><p className="font-mono text-[10px] tracking-[0.11em] text-[#1748e8]">CORPORATE PROFILE</p><h2 className="mt-2 font-display text-3xl font-semibold tracking-[-0.055em]">企業情報</h2></div><Building2 size={19} className="text-[#121416]/55" /></div><dl className="corporate-profile">{page.corporateInfo.map((item) => <div key={item.label}><dt>{item.label}</dt><dd><div className="flex flex-wrap items-center gap-2"><strong>{item.value}</strong>{item.future && <span className="profile-plan-badge">予定</span>}</div>{item.detail && <p>{item.detail}</p>}</dd></div>)}</dl></section>}
+
+            {page.careers && <section className="mt-20" aria-label="募集職種一覧"><div className="flex flex-col justify-between gap-5 border-b border-[#121416]/20 pb-5 sm:flex-row sm:items-end"><div><p className="font-mono text-[10px] tracking-[0.11em] text-[#1748e8]">OPEN ROLES / PREPARATION STATUS</p><h2 className="mt-2 font-display text-3xl font-semibold tracking-[-0.055em]">募集職種一覧</h2></div><span className="border border-[#1748e8]/40 px-2 py-1 font-mono text-[9px] tracking-[0.1em] text-[#1748e8]">20 ROLES / NOT OPEN YET</span></div><p className="mt-6 max-w-3xl text-[14px] leading-8 text-[#121416]/72">以下は、受け入れ体制の整備に向けて整理している職種一覧です。すべての職種が現在募集中ではありません。応募受付を開始する場合は、募集状態、契約形態、報酬、選考条件を個別に更新します。</p><div className="mt-8 divide-y divide-[#121416]/15 border-y border-[#121416]/15">{careerRoles.map((role) => <details key={role.id} className="group"><summary className="flex cursor-pointer list-none items-center gap-4 py-5 focus-visible:outline-2 focus-visible:outline-[#1748e8] focus-visible:outline-offset-4"><span className="font-mono text-[10px] text-[#1748e8]">{String(role.id).padStart(2, "0")}</span><div className="min-w-0 flex-1"><p className="font-mono text-[9px] tracking-[0.1em] text-[#121416]/45">{role.department}</p><h3 className="mt-1 font-display text-xl font-semibold tracking-[-0.04em]">{role.title}</h3></div><span className="hidden border border-[#121416]/20 px-2 py-1 text-[10px] text-[#121416]/65 sm:inline">{role.status}</span><ChevronRight size={17} className="transition-transform duration-200 group-open:rotate-90" /></summary><div className="grid gap-5 border-t border-[#121416]/10 pb-6 pt-5 text-[12px] leading-6 text-[#121416]/72 sm:grid-cols-2"><div><p><strong>雇用形態：</strong>{role.employment}</p><p><strong>報酬：</strong>{role.compensation}</p><p><strong>作業場所：</strong>{role.location}</p><p><strong>募集開始予定：</strong>{role.start}</p></div><div><p><strong>必要スキル：</strong>{role.skills}</p><p><strong>歓迎スキル：</strong>{role.welcome}</p><p><strong>担当：</strong>{role.projects}</p><p><strong>応募時：</strong>{role.application}</p><p><strong>流れ：</strong>{role.process}</p></div></div></details>)}</div><a href={contactFormUrl} target="_blank" rel="noreferrer" className="mt-7 inline-flex items-center gap-3 bg-[#1748e8] px-5 py-4 font-mono text-[10px] tracking-[0.1em] text-white transition-transform hover:-translate-y-0.5">採用・協力に関心を伝える <ArrowUpRight size={15} /></a></section>}
 
             {page.specifications && <section className="mt-20" aria-label={`${page.specifications.title}の仕様情報`}><div className="flex flex-col justify-between gap-5 border-b border-[#121416]/20 pb-5 sm:flex-row sm:items-end"><div><p className="font-mono text-[10px] tracking-[0.11em] text-[#1748e8]">PRODUCT SPECIFICATION</p><h2 className="mt-2 font-display text-3xl font-semibold tracking-[-0.055em]">{page.specifications.title}</h2></div><span className="border border-[#1748e8]/40 px-2 py-1 font-mono text-[9px] tracking-[0.1em] text-[#1748e8]">PRE-RELEASE</span></div><p className="mt-6 max-w-3xl text-[14px] leading-8 text-[#121416]/72">{page.specifications.description}</p><dl className="mt-8 grid border border-[#121416]/15 sm:grid-cols-2">{page.specifications.groups.map((item) => <div key={item.label} className="border-b border-[#121416]/15 p-5 odd:sm:border-r last:border-b-0 sm:[&:nth-last-child(2):nth-child(odd)]:border-b-0"><dt className="font-mono text-[9px] tracking-[0.1em] text-[#121416]/45">{item.label}</dt><dd className="mt-3 font-display text-xl font-semibold leading-[1.2] tracking-[-0.04em]">{item.value}</dd>{item.note && <p className="mt-3 text-[12px] leading-6 text-[#121416]/62">{item.note}</p>}</div>)}</dl>{page.specifications.cta && <a href={page.specifications.cta.href} className="mt-7 inline-flex items-center gap-3 bg-[#1748e8] px-5 py-4 font-mono text-[10px] tracking-[0.1em] text-white transition-transform hover:-translate-y-0.5">{page.specifications.cta.label}<ArrowUpRight size={15} /></a>}</section>}
 
