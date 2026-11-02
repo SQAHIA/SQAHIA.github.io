@@ -31,6 +31,23 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build static site
         run: pnpm build
+      - name: Generate direct-link route fallbacks
+        run: |
+          set -e
+          routes=(
+            about about/philosophy about/mission about/vision about/company about/history about/organization
+            business business/entertainment business/software business/hardware-entertainment business/spde business/ai business/gaming-entertainment business/digital-platform business/research-development
+            products products/heraixos products/heraix-igrac products/heraklion products/heraixos/kub downloads/heraixos-kub projects/languagehaven
+            technology technology/heraix-api technology/runtime technology/platform technology/engineering technology-map
+            research research/heraklion qa-security qa-security/qa-reports qa-security/security qa-security/advisories security/reporting
+            downloads privacy terms support releases developers press accessibility sitemap
+            forum forum/tbl forum/tbl/guidelines forum/tbl/characters road-to-incorporation projects garage
+            news news/archive news/archive-setup careers careers/faq contact contact/business contact/press contact/recruitment contact/general
+          )
+          for route in "${routes[@]}"; do
+            mkdir -p "dist/public/$route"
+            cp dist/public/index.html "dist/public/$route/index.html"
+          done
       - name: Add SPA fallback and disable Jekyll processing
         run: |
           cp dist/public/index.html dist/public/404.html
