@@ -26,6 +26,7 @@ import { careerRoles } from "@/content/careers";
 
 type Status = "CURRENT" | "FUTURE PLAN" | "PREPARING";
 type Child = { title: string; href: string; status: Status; description: string };
+type DetailCard = { label: string; title: string; body: string };
 type PageData = {
   section: string;
   code: string;
@@ -261,6 +262,105 @@ const pages: Record<string, PageData> = {
   "/contact/general": { section: "CONTACT", code: "08.4", trail: "CONTACT / GENERAL", title: "General\nContact", english: "GENERAL CONTACT", status: "PREPARING", lead: "その他のお問い合わせ窓口です。", body: "ご相談内容が他の窓口に当てはまらない場合は、指定のMicrosoft Formsフォームからお送りください。", principles: [{ label: "GENERAL", text: "一般のお問い合わせ。" }, { label: "RESPONSE", text: "対応範囲は準備中。" }, { label: "STATUS", text: "連絡先は未公開。" }] },
 };
 
+const sectionExpansion: Record<string, DetailCard[]> = {
+  ABOUT: [
+    { label: "READ THIS", title: "現在と構想を分けて読む", body: "CURRENTは現在確認できる事実、PREPARINGは公開準備中の領域、FUTURE PLANは法人化後を含む構想を示します。確定していない計画を実績として扱いません。" },
+    { label: "WORKING METHOD", title: "小さく試し、記録する", body: "企画をいきなり大きく固定せず、目的・仮説・試作・反応・次の判断を順に記録します。うまくいかなかった試みも、次の制作に使える知識として残します。" },
+    { label: "NEXT UPDATE", title: "事実が増えた時に更新", body: "活動、公開プロジェクト、組織、法人化計画に新しい確定情報が生まれた時点で、日付と状態を明示してこのサイトへ追加します。" },
+  ],
+  BUSINESS: [
+    { label: "VALUE LOOP", title: "体験から技術へ、技術から体験へ", body: "エンターテインメントで見つけた課題をソフトウェアへ戻し、技術で得た可能性を作品へ戻す循環を事業の基本単位として考えています。" },
+    { label: "OPERATING MODEL", title: "領域ごとに公開状態を管理", body: "現在活動している領域、制作・検証を準備している領域、法人化後に広げる領域を混在させず、各ページのステータスで明示します。" },
+    { label: "NEXT UPDATE", title: "公開できる成果から追加", body: "プロジェクトの目的、参加方法、提供条件、対応環境などが確定したものから、ニュース・製品・プロジェクト記録へ反映します。" },
+  ],
+  PRODUCTS: [
+    { label: "PRODUCT RECORD", title: "製品と研究を同じ基準で記録", body: "製品名だけでなく、目的、利用者、提供状態、対応環境、更新履歴、未確定事項を一緒に掲載し、構想と提供中の機能を区別します。" },
+    { label: "RELEASE GATE", title: "公開前に確認すること", body: "配布物、ライセンス、システム要件、インストール方法、既知の問題、問い合わせ先が揃うまでは、ダウンロード可能とは表示しません。" },
+    { label: "NEXT UPDATE", title: "仕様・デモ・リリースノート", body: "各プロダクトで公開条件が整い次第、画面、仕様、対応環境、変更履歴をページ単位で追加します。未実装の機能は予定として表示します。" },
+  ],
+  TECHNOLOGY: [
+    { label: "ARCHITECTURE", title: "再利用できる技術を育てる", body: "OS、Runtime、API、開発ツールなどを単発の制作物ではなく、複数の作品やサービスへ応用できる技術資産として整理します。" },
+    { label: "ENGINEERING NOTE", title: "採用技術は確定後に明記", body: "技術名を将来の候補として紹介することと、実際に採用・公開していることを分けます。公開する仕様には対象バージョンと検証範囲を添えます。" },
+    { label: "NEXT UPDATE", title: "開発者向け資料を段階公開", body: "API仕様、サンプル、ビルド手順、互換性、変更履歴など、外部の開発者が再現できる情報から順に追加します。" },
+  ],
+  RESEARCH: [
+    { label: "RESEARCH LOGIC", title: "問い・試作・判断を残す", body: "研究ページでは、何を知りたいのか、どの方法を試したのか、何が分かったのか、次に何をしないのかを記録します。" },
+    { label: "STATUS", title: "Active / Experimental / Archived", body: "進行中、検証中、開発停止・保存の状態を分けます。アーカイブは現行製品や開発継続を意味せず、過去の判断を参照するための記録です。" },
+    { label: "NEXT UPDATE", title: "検証結果と資料を追加", body: "再現可能な結果、公開可能な資料、更新日が揃った研究から、プロジェクトログやニュースアーカイブへ接続します。" },
+  ],
+  "QA & SECURITY": [
+    { label: "QUALITY LOOP", title: "作る前から検証を設計", body: "要件、実装、テスト、既知の問題、リリース判断を分けて記録し、問題を隠すのではなく、利用者が判断できる情報として公開します。" },
+    { label: "SECURITY", title: "機密情報をフォームへ送らない", body: "脆弱性の可能性を連絡する場合も、パスワード、トークン、個人情報、第三者の機密情報は送信しないでください。再現に必要な最小限の情報だけを共有してください。" },
+    { label: "NEXT UPDATE", title: "報告範囲と対応方針を明文化", body: "製品の一般提供と運用体制が整った段階で、対応バージョン、受付方法、公開方針、更新履歴を正式版として掲載します。" },
+  ],
+  DOWNLOADS: [
+    { label: "DOWNLOAD POLICY", title: "配布物は検証情報とセット", body: "ファイルだけを置くのではなく、対象環境、インストール方法、サイズ、ハッシュ、ライセンス、既知の問題を同じリリース記録に掲載します。" },
+    { label: "CURRENT STATE", title: "公開可能な製品は準備中", body: "現時点では一般向けの正式な製品ダウンロードを掲載していません。非公式ミラーや未検証ファイルを公式配布物として扱いません。" },
+    { label: "NEXT UPDATE", title: "公式リリースページを追加", body: "HeraixOS Kubなどの配布条件が整った場合、リリース番号、対応環境、導入手順、SHA-256、変更履歴をまとめて公開します。" },
+  ],
+  PROJECTS: [
+    { label: "PROJECT RECORD", title: "目的・状態・関係者を明記", body: "各プロジェクトは、何をつくるのか、現在どの段階か、誰が関わるのか、どこまで公開できるのかを分けて記録します。" },
+    { label: "PARTICIPATION", title: "参加方法はプロジェクトごとに異なる", body: "TBLの閲覧、Garageへの提案、将来の協力募集などは同じものではありません。参加条件と受付状況が確定したページだけで案内します。" },
+    { label: "NEXT UPDATE", title: "更新ログと成果物を接続", body: "公開できる成果物、変更点、終了理由、次の判断をニュースや各プロジェクトページから追えるように整備します。" },
+  ],
+  NEWS: [
+    { label: "EDITORIAL POLICY", title: "確定した情報だけを発表", body: "ニュースは宣伝用の予告ではなく、会社情報、製品、研究、採用、協業に関する確認済みの一次記録として掲載します。" },
+    { label: "ARTICLE FORMAT", title: "日付・対象・変更点を残す", body: "記事には公開日、対象ページや製品、発表内容、関連リンク、更新履歴を付け、後から読んでも状況を理解できる形にします。" },
+    { label: "NEXT UPDATE", title: "最初の正式発表から運用開始", body: "公開可能な製品リリース、会社情報の更新、研究成果が確定した時点で、News Archiveへ記事を追加します。" },
+  ],
+  CAREERS: [
+    { label: "WORK STYLE", title: "未熟さを、学びに変える", body: "完成された経歴だけでなく、つくったもの、試したこと、考えた過程を重視する採用方針を将来の基準として検討しています。" },
+    { label: "CURRENT STATE", title: "職種一覧は計画段階", body: "掲載している20職種は受け入れ体制を考えるためのカタログです。すべての職種が現在募集中ではなく、条件は正式募集時に更新します。" },
+    { label: "NEXT UPDATE", title: "募集条件を個別に公開", body: "応募受付を開始する場合は、対象職種、契約形態、報酬、作業場所、選考方法、個人情報の扱いを職種ごとに明示します。" },
+  ],
+  CONTACT: [
+    { label: "BEFORE SENDING", title: "目的と背景を簡潔に", body: "お問い合わせの目的、関連するページやプロジェクト、希望する連絡内容、返信が必要かどうかを整理して送信してください。" },
+    { label: "DO NOT SEND", title: "機密情報は記載しない", body: "パスワード、認証トークン、決済情報、第三者の個人情報、未公開の機密資料はフォームへ入力しないでください。" },
+    { label: "NEXT STEP", title: "窓口と内容を確認して返信", body: "送信内容を確認し、必要に応じて追加情報を依頼します。返信時間や受付時間は公開していないため、緊急対応を保証する窓口ではありません。" },
+  ],
+};
+
+const routeExpansion: Record<string, DetailCard[]> = {
+  "/about/company": [
+    { label: "CONFIRMED FACTS", title: "現在の事業者情報", body: "正式名称、代表者、静岡県沼津市という所在地表示、2025年12月25日の事業開始日は現在公開している確定情報です。電話番号の全体と受付時間は非公開です。" },
+    { label: "LEGAL STATUS", title: "法人化前の個人事業主", body: "現在は個人事業主として活動しています。法人番号、資本金、登記上の本店所在地など、法人化後に確定する情報は掲載していません。" },
+    { label: "PLANNED MILESTONE", title: "2028年12月25日を法人化予定日として記録", body: "法人化予定日は将来計画であり、設立済みであることや実現を保証するものではありません。変更が生じた場合は公式ページで更新します。" },
+  ],
+  "/business/entertainment": [
+    { label: "PUBLIC PROJECT", title: "Project：TBLを現在の入口に", body: "TBLは現在公開しているEntertainment領域の記録です。四人のベースメンバーを起点に、人物・関係・出来事を加えて物語を広げる、ソフトを所持しないストーリーメーカーとして説明しています。" },
+    { label: "SCOPE", title: "ゲーム・映像・音楽・参加型表現", body: "将来のEntertainment領域では、ゲームだけに限定せず、映像、音楽、インタラクティブコンテンツ、デジタルアートなどを検討します。具体的な提供時期は未確定です。" },
+    { label: "NEXT UPDATE", title: "TBLのガイドラインと更新記録", body: "公開可能な人物設定、参加ルール、更新ログ、権利表記をTBL Forumと関連ページへ順次追加します。" },
+  ],
+  "/products/heraixos": [
+    { label: "PRODUCT STATUS", title: "HeraixOSは準備中のプラットフォーム", body: "HeraixOSはコンピューティング環境、Runtime、Store、Studioを含む構想です。一般提供中のOSや完成済み製品としては案内していません。" },
+    { label: "KUB RECORD", title: "Kubの仕様は未確定部分を明示", body: "CPUアーキテクチャ、対応ハードウェア、起動方式、配布形式、ライセンスは正式公開前です。推測で対応環境やリリース日を記載しません。" },
+    { label: "NEXT UPDATE", title: "対応環境と導入手順を追加", body: "検証済みのビルドができた段階で、対応環境、インストール手順、既知の問題、ハッシュ、変更履歴をKub詳細とDownloadsへ掲載します。" },
+  ],
+  "/products/heraix-igrac": [
+    { label: "PLATFORM SCOPE", title: "IGRAは総合ゲームプラットフォーム構想", body: "Heraix IGRACは、ゲームハードウェア、ゲームソフト、オンラインサービスを含む総合ゲームプラットフォームとして構想しています。商標利用許諾制度だけを指すものではありません。" },
+    { label: "THREE LAYERS", title: "Create / Play / Publish", body: "つくる人、遊ぶ人、公開する人を分断せず、制作環境、ゲーム体験、配信・運用の接点を設計することを目指します。仕様や提供時期は未確定です。" },
+    { label: "NEXT UPDATE", title: "構成要素と利用条件を分けて公開", body: "ハードウェア、ソフトウェア、オンライン機能ごとに、実装状況、利用条件、対応環境、ライセンスを確定した範囲で掲載します。" },
+  ],
+  "/products/heraklion": [
+    { label: "RESEARCH STATUS", title: "サービス提供ではなく研究記録", body: "HeraklionはAI・LLM・マルチエージェントの研究開発プロジェクトです。一般利用可能なAIサービス、API、モデル提供を意味しません。" },
+    { label: "ARCHITECTURE", title: "目的・計画・実行・検証の分離", body: "HQが目的と制約を整理し、Plannerが計画し、Executorが行動し、Reviewerが結果を確認する概念モデルを記録しています。" },
+    { label: "NEXT UPDATE", title: "実験条件と評価方法を追加", body: "公開できる実験が生まれた場合、入力条件、使用モデル、評価方法、失敗例、再現手順を研究ノートとして追加します。" },
+  ],
+  "/contact": [
+    { label: "ONE FORM", title: "公式Microsoft Formsへ集約", body: "Business、Press、Recruitment、Generalのいずれからも、指定のMicrosoft Formsを利用できます。下層ページでは送信前に必要な情報を整理しています。" },
+    { label: "ROUTING", title: "目的に近い窓口を選ぶ", body: "協業はBusiness、取材はPress、採用・協力はRecruitment、その他はGeneralを選んでください。判断が難しい場合はGeneralを利用できます。" },
+    { label: "RESPONSE", title: "受付時間と返信時間は非公開", body: "フォームは問い合わせ受付の入口であり、即時対応や返信を保証するものではありません。返信に必要な情報だけを記載してください。" },
+  ],
+};
+
+function expansionFor(location: string, page: PageData): DetailCard[] {
+  return routeExpansion[location] ?? sectionExpansion[page.section] ?? [
+    { label: "CURRENT STATE", title: "このページの公開状況", body: `${labelFor(page.status)}として、公開できる情報と未確定の情報を分けて掲載しています。` },
+    { label: "HOW TO READ", title: "事実・準備中・将来計画を区別", body: "記載内容は公開時点の情報です。提供中と表示されていない機能やサービスを、利用可能だと判断しないでください。" },
+    { label: "NEXT UPDATE", title: "確定した内容から更新", body: "仕様、提供条件、更新履歴などが確認できたものから、このページと関連ページへ追加します。" },
+  ];
+}
+
 const topLinks = [
   ["ABOUT", "/about"], ["BUSINESS", "/business"], ["PRODUCTS", "/products"], ["TECH", "/technology"], ["RESEARCH", "/research"], ["QA", "/qa-security"], ["DOWNLOADS", "/downloads"],
 ];
@@ -270,6 +370,7 @@ export default function CorporatePage() {
   const location = rawLocation.replace(/\/+$/, "") || "/";
   const [menuOpen, setMenuOpen] = useState(false);
   const page = pages[location] ?? pages["/about"];
+  const details = expansionFor(location, page);
   const isContactPage = location === "/contact" || location.startsWith("/contact/");
   const isInquiryCtaPage = isContactPage || ["/privacy", "/qa-security", "/security/reporting"].includes(location);
 
@@ -277,7 +378,7 @@ export default function CorporatePage() {
     <div className="min-h-screen bg-[#f6f3ec] text-[#121416] selection:bg-[#1748e8] selection:text-white">
       <header className="corporate-header sticky top-0 z-50 border-b border-[#121416]/12 bg-[#f6f3ec]/95 backdrop-blur-md">
         <div className="mx-auto flex h-[72px] max-w-[1520px] items-center justify-between px-5 sm:px-8 lg:px-10">
-          <a href="/" className="flex items-center gap-3" aria-label="SQAHIA Digitalホームへ"><img src="/manus-storage/sqahia-logo-official_8e289d78.png" alt="" className="official-logo h-10 w-10 object-contain" /><span className="brand-lockup font-display text-[14px] font-bold tracking-[-0.05em]">SQAHIA <span className="font-mono text-[8px] font-medium tracking-[0.18em] text-[#121416]/50">DIGITAL</span></span></a>
+          <a href="/" className="flex items-center gap-3" aria-label="SQAHIA Digitalホームへ"><img src="/manus-storage/sqahia-logo-official_8e289d78_b4e73e2c.png" alt="" className="official-logo h-10 w-10 object-contain" /><span className="brand-lockup font-display text-[14px] font-bold tracking-[-0.05em]">SQAHIA <span className="font-mono text-[8px] font-medium tracking-[0.18em] text-[#121416]/50">DIGITAL</span></span></a>
           <nav className="hidden items-center gap-4 xl:gap-5 lg:flex" aria-label="グローバルナビゲーション">{topLinks.map(([label, href]) => <a key={label} href={href} className="corporate-nav-link">{label}</a>)}<a href="/contact" className="corporate-contact-link">CONTACT <ArrowUpRight size={12} /></a></nav>
           <button type="button" onClick={() => setMenuOpen((open) => !open)} className="grid h-10 w-10 place-items-center border border-[#121416]/15 lg:hidden" aria-label={menuOpen ? "メニューを閉じる" : "メニューを開く"}>{menuOpen ? <X size={19} /> : <Menu size={19} />}</button>
         </div>
@@ -302,6 +403,16 @@ export default function CorporatePage() {
             <div className="mt-5 grid gap-8 border-t-2 border-[#121416] pt-7 md:grid-cols-[minmax(0,1fr)_230px]"><div><p className="max-w-2xl text-[16px] leading-9 text-[#121416]/78">{page.body}</p>{location === "/contact/recruitment" && <a href="/careers" className="mt-7 inline-flex items-center gap-3 border-b border-[#1748e8] pb-2 font-mono text-[10px] tracking-[0.1em] text-[#1748e8]">CAREERSの採用情報を見る <ArrowUpRight size={15} /></a>}{isInquiryCtaPage && <a href={contactFormUrl} target="_blank" rel="noreferrer" className="mt-7 inline-flex items-center gap-3 bg-[#1748e8] px-5 py-4 font-mono text-[10px] tracking-[0.1em] text-white transition-transform hover:-translate-y-0.5">お問い合わせフォームを開く <ArrowUpRight size={15} /></a>}</div><div className="border-l border-[#121416]/18 pl-5"><p className="font-mono text-[9px] tracking-[0.1em] text-[#121416]/45">CONTENT STATUS</p><p className="mt-3 font-display text-xl font-semibold leading-tight tracking-[-0.04em]">{statusDescription(page.status)}</p></div></div>
 
             <div className="mt-16 grid border border-[#121416]/15 md:grid-cols-3">{page.principles.map((principle, index) => <div key={principle.label} className="min-h-[190px] border-b border-[#121416]/15 p-5 last:border-b-0 md:border-b-0 md:border-r md:last:border-r-0"><span className="font-mono text-[10px] text-[#1748e8]">0{index + 1}</span><p className="mt-9 font-mono text-[9px] tracking-[0.11em] text-[#121416]/45">{principle.label}</p><p className="mt-3 font-display text-xl font-semibold leading-[1.15] tracking-[-0.04em]">{principle.text}</p></div>)}</div>
+
+            <section className="mt-20" aria-labelledby="detail-brief-title">
+              <div className="flex items-end justify-between border-b border-[#121416]/20 pb-4">
+                <div><p className="font-mono text-[10px] tracking-[0.11em] text-[#1748e8]">DETAIL BRIEF / {page.section}</p><h2 id="detail-brief-title" className="mt-2 font-display text-3xl font-semibold tracking-[-0.055em]">このページを、もう少し詳しく。</h2></div>
+                <FileClock size={19} className="text-[#121416]/55" aria-hidden="true" />
+              </div>
+              <div className="mt-8 grid gap-px border border-[#121416]/15 bg-[#121416]/15 md:grid-cols-3">
+                {details.map((detail, index) => <article key={detail.label} className="bg-[#f6f3ec] p-5 sm:p-6"><span className="font-mono text-[10px] text-[#1748e8]">0{index + 1}</span><p className="mt-8 font-mono text-[9px] tracking-[0.11em] text-[#121416]/45">{detail.label}</p><h3 className="mt-3 font-display text-xl font-semibold leading-tight tracking-[-0.04em]">{detail.title}</h3><p className="mt-4 text-[13px] leading-7 text-[#121416]/70">{detail.body}</p></article>)}
+              </div>
+            </section>
 
             <section className="section-artifact" aria-label={`${page.section}の編集図`}><div className="artifact-heading"><p>FIELD NOTE / {page.section}</p><span>{page.code}</span></div><div className="artifact-map">{page.principles.map((principle, index) => <div key={principle.label} className="artifact-node"><span>0{index + 1}</span><div><p>{principle.label}</p><strong>{principle.text}</strong></div></div>)}<i className="artifact-beam" /></div><p className="artifact-caption">{page.section === "ABOUT" ? "楽しさ、技術、観察を結び、次の体験へ。" : page.section === "BUSINESS" ? "体験をつくり、技術を育て、次を探る。" : page.section === "TECHNOLOGY" ? "試し、記録し、次の表現を可能にする。" : "つくる前と、公開した後をつなぐ記録。"}</p></section>
 
@@ -334,7 +445,7 @@ export default function CorporatePage() {
         </section>
       </main>
 
-      <footer className="border-t border-[#121416]/15 bg-[#121416] px-5 py-7 text-white/60 sm:px-8 lg:px-10"><div className="mx-auto flex max-w-[1520px] flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><div className="flex items-center gap-3 text-white"><img src="/manus-storage/sqahia-logo-official_8e289d78.png" alt="" className="official-logo h-9 w-9" /><p className="brand-lockup font-display text-sm font-bold tracking-[-0.05em]">SQAHIA <span className="font-mono text-[8px] font-medium tracking-[0.18em] text-white/55">DIGITAL</span></p></div><p className="mt-3 font-mono text-[9px] tracking-[0.09em]">© {new Date().getFullYear()} SQAHIA DIGITAL</p></div><div className="flex flex-wrap gap-x-5 gap-y-2 font-mono text-[9px] tracking-[0.08em]"><a href="/about">ABOUT</a><a href="/business">BUSINESS</a><a href="/products">PRODUCTS</a><a href="/technology">TECH</a><a href="/research">RESEARCH</a><a href="/qa-security">QA</a><a href="/downloads">DOWNLOADS</a><a href="/support">SUPPORT</a><a href="/privacy">PRIVACY</a><a href="/terms">TERMS</a><a href="/sitemap">MAP</a><a href="/contact">CONTACT</a></div></div></footer>
+      <footer className="border-t border-[#121416]/15 bg-[#121416] px-5 py-7 text-white/60 sm:px-8 lg:px-10"><div className="mx-auto flex max-w-[1520px] flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><div className="flex items-center gap-3 text-white"><img src="/manus-storage/sqahia-logo-official_8e289d78_b4e73e2c.png" alt="" className="official-logo h-9 w-9" /><p className="brand-lockup font-display text-sm font-bold tracking-[-0.05em]">SQAHIA <span className="font-mono text-[8px] font-medium tracking-[0.18em] text-white/55">DIGITAL</span></p></div><p className="mt-3 font-mono text-[9px] tracking-[0.09em]">© {new Date().getFullYear()} SQAHIA DIGITAL</p></div><div className="flex flex-wrap gap-x-5 gap-y-2 font-mono text-[9px] tracking-[0.08em]"><a href="/about">ABOUT</a><a href="/business">BUSINESS</a><a href="/products">PRODUCTS</a><a href="/technology">TECH</a><a href="/research">RESEARCH</a><a href="/qa-security">QA</a><a href="/downloads">DOWNLOADS</a><a href="/support">SUPPORT</a><a href="/privacy">PRIVACY</a><a href="/terms">TERMS</a><a href="/sitemap">MAP</a><a href="/contact">CONTACT</a></div></div></footer>
     </div>
   );
 }

@@ -28,7 +28,7 @@ export default function TBLForum() {
       <header className="sticky top-0 z-50 border-b border-[#121416]/15 bg-[#f6f3ec]/95 backdrop-blur-md">
         <div className="mx-auto flex h-[72px] max-w-[1520px] items-center justify-between px-5 sm:px-8 lg:px-10">
           <a href="/" className="flex items-center gap-3" aria-label="SQAHIA Digital公式サイトへ戻る">
-            <img src="/manus-storage/sqahia-logo-official_8e289d78.png" alt="" className="official-logo h-10 w-10 object-contain" />
+            <img src="/manus-storage/sqahia-logo-official_8e289d78_b4e73e2c.png" alt="" className="official-logo h-10 w-10 object-contain" />
             <span className="brand-lockup font-display text-sm font-bold tracking-[-0.05em]">SQAHIA <span className="font-mono text-[8px] font-medium tracking-[0.18em] text-[#121416]/50">DIGITAL</span></span>
           </a>
           <div className="hidden items-center gap-6 lg:flex"><span className="font-mono text-[10px] tracking-[0.12em] text-[#121416]/45">PROJECT：TBL / PUBLIC FORUM</span><a href="/business/entertainment" className="forum-back-link"><ArrowLeft size={14} />ENTERTAINMENT</a></div>
@@ -60,7 +60,7 @@ export default function TBLForum() {
           </div>
         </div>
       </main>
-      <footer className="border-t border-[#121416]/15 bg-[#121416] px-5 py-7 text-white/60 sm:px-8 lg:px-10"><div className="mx-auto flex max-w-[1520px] flex-col justify-between gap-5 sm:flex-row sm:items-end"><div className="flex items-center gap-3 text-white"><img src="/manus-storage/sqahia-logo-official_8e289d78.png" alt="" className="official-logo h-9 w-9" /><span className="brand-lockup font-display text-sm font-bold">SQAHIA <small className="font-mono text-[8px] tracking-[0.18em] text-white/55">DIGITAL</small></span></div><div className="flex gap-5 font-mono text-[9px] tracking-[0.08em]"><a href="/">HOME</a><a href="/forum">INVESTOR FORUM</a></div></div></footer>
+      <footer className="border-t border-[#121416]/15 bg-[#121416] px-5 py-7 text-white/60 sm:px-8 lg:px-10"><div className="mx-auto flex max-w-[1520px] flex-col justify-between gap-5 sm:flex-row sm:items-end"><div className="flex items-center gap-3 text-white"><img src="/manus-storage/sqahia-logo-official_8e289d78_b4e73e2c.png" alt="" className="official-logo h-9 w-9" /><span className="brand-lockup font-display text-sm font-bold">SQAHIA <small className="font-mono text-[8px] tracking-[0.18em] text-white/55">DIGITAL</small></span></div><div className="flex gap-5 font-mono text-[9px] tracking-[0.08em]"><a href="/">HOME</a><a href="/forum">INVESTOR FORUM</a></div></div></footer>
     </div>
   );
 }
