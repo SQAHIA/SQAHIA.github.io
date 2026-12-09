@@ -118,9 +118,9 @@ const contactChildren: Child[] = [
 const pages: Record<string, PageData> = {
   "/about": {
     section: "ABOUT", code: "01", trail: "SQAHIA DIGITAL / ABOUT", title: "考え方から、\n事業を整える。", english: "ABOUT SQAHIA", status: "CURRENT",
-    lead: "SQAHIA Digitalは、エンターテイメントを主に行い、ソフトウェアの開発やSPDEによるデータ収集にも取り組む団体です。",
+    lead: "SQAHIA Digitalは、エンターテイメントを主に行い、ソフトウェアの開発と研究記録の整備に取り組む団体です。",
     body: "ここでは、現在の活動を支える考え方と、法人化後を見据えたエンターテイメントを主軸とする事業構想を分けて公開します。確定していない計画は、将来計画であることを明示します。",
-    principles: [{ label: "NOW", text: "現在は個人事業主として活動しています。" }, { label: "ENTERTAINMENT", text: "エンターテイメントを主に行います。" }, { label: "BEYOND", text: "ソフトウェア開発とSPDEデータ収集にも取り組みます。" }], children: aboutChildren,
+    principles: [{ label: "NOW", text: "現在は個人事業主として活動しています。" }, { label: "ENTERTAINMENT", text: "エンターテイメントを主に行います。" }, { label: "RECORD", text: "ソフトウェア開発と研究記録を整備します。" }], children: aboutChildren,
   },
   "/about/philosophy": {
     section: "ABOUT", code: "01.1", trail: "ABOUT / PHILOSOPHY", title: "デジタルで、\n新しい体験を。", english: "PHILOSOPHY", status: "CURRENT",
@@ -137,12 +137,12 @@ const pages: Record<string, PageData> = {
   "/about/vision": {
     section: "ABOUT", code: "01.3", trail: "ABOUT / VISION", title: "体験と技術を、\n同時に育てる。", english: "VISION", status: "FUTURE PLAN",
     lead: "単なるゲームメーカーでも、単なるソフトウェア会社でもない。デジタルエンターテインメントとテクノロジーを融合する企業像を描いています。",
-    body: "Entertainmentが人を楽しませ、Softwareが新しい技術をつくり、SPDEが未知の領域を探る。異なる領域を長期的に育てることで、SQAHIA Digital独自の企業価値を構築することを目指します。",
-    principles: [{ label: "ENTERTAINMENT", text: "人と市場につながる体験。" }, { label: "SOFTWARE", text: "体験を成立させる技術資産。" }, { label: "SPDE", text: "次の可能性を探る新規領域。" }], note: "この企業像は投資家向け事業計画書に基づく将来構想です。",
+    body: "Entertainmentが人を楽しませ、Softwareが新しい技術をつくる。現在はこの二つの基盤と研究記録の整備に集中します。",
+    principles: [{ label: "ENTERTAINMENT", text: "人と市場につながる体験。" }, { label: "SOFTWARE", text: "体験を成立させる技術資産。" }, { label: "RECORD", text: "検証と判断を公式に残す。" }], note: "この企業像は投資家向け事業計画書に基づく将来構想です。",
   },
   "/about/company": {
     section: "ABOUT", code: "01.4", trail: "ABOUT / COMPANY", title: "現在地を、\n正確に伝える。", english: "COMPANY", status: "CURRENT",
-    lead: "SQAHIA Digital（スカヒアデジタル）は、エンターテイメントを主軸にソフトウェア開発とSPDEによるデータ収集にも取り組む、現在は個人事業主の活動体です。",
+    lead: "SQAHIA Digital（スカヒアデジタル）は、エンターテイメントを主軸にソフトウェア開発と研究記録の整備に取り組む、現在は個人事業主の活動体です。",
     body: "事業開始日は2025年12月25日です。現在の事業形態、代表者、公開所在地などの確定情報と、法人化に向けた将来計画を分けて掲載します。電話番号と受付時間は非公開です。",
     principles: [{ label: "NAME", text: "SQAHIA Digital（スカヒアデジタル）" }, { label: "STATUS", text: "個人事業主（現在）" }, { label: "START", text: "2025年12月25日に事業開始" }], note: "法人化予定日は2028年12月25日です。法人化前のため、法人番号、資本金、登記上の本店所在地などは未確定・未掲載です。",
     corporateInfo: [
@@ -165,7 +165,7 @@ const pages: Record<string, PageData> = {
   "/about/organization": {
     section: "ABOUT", code: "01.6", trail: "ABOUT / ORGANIZATION", title: "小さく始め、\n深く編成する。", english: "ORGANIZATION", status: "FUTURE PLAN",
     lead: "将来の創業時組織は、HQ、Entertainment、Softwareの最小構成から始める計画です。",
-    body: "HQが事業戦略、財務、採用、契約、外部連携を統括し、EntertainmentとSoftwareが各領域の開発を担います。SPDEは基盤を整えた4年目以降に始動する構想です。",
+    body: "HQが事業戦略、財務、採用、契約、外部連携を統括し、EntertainmentとSoftwareが各領域の開発を担います。SPDEは中止され、4年目以降に始動する計画も取り下げました。",
     principles: [{ label: "HQ / 01", text: "経営・事業計画・ブランドを統括。" }, { label: "ENT / 02", text: "デジタルエンターテインメントを担当。" }, { label: "SFT / 01", text: "ソフトウェアと技術開発を担当。" }], note: "人員数・組織構成は、事業計画上の想定であり、現在の体制ではありません。",
   },
   "/business": {
@@ -193,10 +193,10 @@ const pages: Record<string, PageData> = {
     principles: [{ label: "SCOPE", text: "デバイスと体験の関係を研究。" }, { label: "STATUS", text: "具体的な製品・計画は未公表。" }, { label: "UPDATE", text: "検討が進み次第、公式情報を更新。" }], projectHighlight: { title: "Project：LanguageHaven", english: "PUBLIC PROJECT / HARDWARE ENTERTAINMENT", status: "公開", body: "Project：LanguageHavenは、HeraixOS_Kubを軸に進めるHardware Entertainmentの公開プロジェクトです。協力はHeraix Computer Science Department（仮）。詳細な仕様・提供時期・開発体制は、確定した情報から順次更新します。" }, note: "このページは以前のBusiness分類を残すアーカイブ記録です。Project：LanguageHavenの公式記録はProjectsからも確認できます。",
   },
   "/business/spde": {
-    section: "BUSINESS", code: "02.4", trail: "BUSINESS / SPDE", title: "次の領域を、\n研究から始める。", english: "SPDE", status: "FUTURE PLAN",
-    lead: "SPDEは、既存事業とは異なる新しい技術・サービスを研究する、将来の成長領域です。",
-    body: "最初の3年間で経営、技術、収益の基盤を整えた後、4年目から始動することを計画しています。サービス仕様は固定せず、研究開発、市場調査、技術検証を踏まえて段階的に決定します。",
-    principles: [{ label: "TIMING", text: "事業開始4年目以降を想定。" }, { label: "RESEARCH", text: "市場調査と技術検証を優先。" }, { label: "FLEXIBILITY", text: "詳細な仕様は段階的に定義。" }], note: "このページは以前の事業計画の記録です。SPDEの正式名称・サービス内容は未確定で、現在の事業構造ではR&DとResearchの文脈で検討しています。",
+    section: "BUSINESS", code: "02.4", trail: "BUSINESS / SPDE", title: "SPDEを、\n終了した記録として残す。", english: "SPDE / CANCELLATION NOTICE", status: "CURRENT",
+    lead: "SPDEに関する掲載と情報発信について、広告・宣伝であることの表示が不十分なまま、ステルスマーケティングと受け取られる状態を生じさせました。",
+    body: "関係者と閲覧者の皆さまにご迷惑とご不信を招いたことをお詫びします。問題を重く受け止め、SPDEプロジェクトは中止しました。関連する募集、宣伝、将来計画の掲載も停止します。",
+    principles: [{ label: "APOLOGY", text: "表示と情報発信について謝罪。" }, { label: "DECISION", text: "SPDEプロジェクトを中止。" }, { label: "PREVENTION", text: "広告・協賛・提供・意見の区別を明確化。" }], note: "今後は掲載前の確認手順と表示ルールを整備します。事実関係や対応に変更がある場合は、公式サイトで更新します。",
   },
   "/products": {
     section: "PRODUCTS", code: "03", trail: "SQAHIA DIGITAL / PRODUCTS", title: "つくっているものを、\n正確に伝える。", english: "PRODUCTS", status: "PREPARING",
@@ -246,10 +246,11 @@ const pages: Record<string, PageData> = {
   "/technology-map": { section: "ECOSYSTEM", code: "08", trail: "SQAHIA DIGITAL / TECHNOLOGY MAP", title: "技術と製品を、\nひとつの地図に。", english: "SQAHIA DIGITAL ECOSYSTEM", status: "FUTURE PLAN", lead: "SQAHIA Digitalの事業、技術、製品がどのようにつながるかを示すエコシステムマップです。", body: "Software、AI、Entertainmentの各領域から、HeraixOS、Heraklion、Heraix IGRACへ接続し、Kub、API、Runtime、Store、Studioなどの構想へ広げます。各要素の公開状況は異なります。", principles: [{ label: "SOFTWARE", text: "HeraixOS / Kub / API / Runtime。" }, { label: "AI", text: "Heraklion / LLM / Agents。" }, { label: "ENTERTAINMENT", text: "IGRAC / Gaming / TBL。" }] },
   "/garage": { section: "PROJECTS", code: "11.1", trail: "PROJECTS / GARAGE SYSTEM", title: "アイデアを、\nエンターテインメントに。", english: "GARAGE SYSTEM / THIRD-PARTY GARAGE", status: "FUTURE PLAN", lead: "Garage制度は、外部のクリエイターや小さなチームの「やってみたい」を、短期間・小予算で試すためのSQAHIA Digitalの参加制度です。", body: "完成された企画だけを求めるのではなく、まだ粗いアイデアを持ち寄り、試作・検証・改善を通じて次の形を見つけます。成功した企画はProjectへ進み、継続的な制作体制で育てます。成立しない場合も、経験を次の挑戦へ活かすことを大切にします。", principles: [{ label: "TRY", text: "新しいアイデアを小さく始める。" }, { label: "MAKE", text: "実際に動く試作をつくる。" }, { label: "LEARN", text: "反応とデータから次を判断する。" }], garageSystem: { intro: "Garageは、アイデアと事業の間に置く実験のステージです。SQAHIA Digitalがすべてを約束する制度ではなく、企画の相性、実現可能性、参加条件を確認しながら一緒に進めます。", stages: [{ label: "アイデア", english: "IDEA", detail: "誰かの「やってみたい」から始まります。", bullets: ["企画・コンセプト作成", "市場調査・初期構想", "参加メンバーの確認"] }, { label: "Garage", english: "GARAGE", detail: "少人数・短期間・小予算で、アイデアを実験します。", bullets: ["目安：3〜5人", "目安：約3か月", "予算・権利・役割を事前確認"] }, { label: "Project", english: "PROJECT", detail: "Garageの結果をもとに、本格的な開発・検証へ進みます。", bullets: ["詳細設計", "開発・制作", "テスト・改善・事業性評価"] }, { label: "Studio", english: "STUDIO", detail: "継続して制作する専属チームを編成します。", bullets: ["専門チーム編成", "大規模開発・制作", "品質管理・マーケティング準備"] }, { label: "Business", english: "BUSINESS", detail: "継続的な事業として、作品とサービスを届けます。", bullets: ["サービス運営", "販売・収益化", "ブランド展開・継続"] }], roles: [{ label: "試す", detail: "新しいアイデアを小さく始め、リスクを抑えて実験します。" }, { label: "作る", detail: "企画書だけで終わらせず、実際に動くものへ変えます。" }, { label: "検証する", detail: "ユーザーの反応やデータをもとに、次の価値を判断します。" }, { label: "撤退する", detail: "うまくいかない場合は、潔く撤退し、学びを次の挑戦へ活かします。" }], outcomes: [{ label: "成功", detail: "Projectへ進み、継続的な開発・制作を検討します。" }, { label: "不成立", detail: "Sunset Ruleにより終了し、成果物・経験・判断理由を次へ活かします。" }], cta: { href: contactFormUrl, label: "サードパーティーガレージへ参加申請する", note: "Microsoft Formsが新しいタブで開きます。フォーム送信後、企画内容・参加条件・権利関係などを確認します。現時点では参加を確約するものではありません。" } }, note: "Garage制度、予算、期間、採択基準、権利条件は将来計画です。参加募集の開始時期や具体的な条件は、運用体制が整い次第このページで更新します。" },
   "/projects": { section: "PROJECTS", code: "11", trail: "SQAHIA DIGITAL / PROJECTS", title: "プロジェクトを、\n記録として残す。", english: "PROJECTS", status: "CURRENT", lead: "SQAHIA Digitalの公開プロジェクトと研究記録を一覧するアーカイブです。", body: "Project：TBL、Project：LanguageHaven、研究開発など、公開範囲が確定したものから目的、背景、更新記録を整理します。各プロジェクトの状態と情報量は異なります。", principles: [{ label: "PUBLIC", text: "公開可能なプロジェクトを記録。" }, { label: "PROCESS", text: "背景と設計の判断を残す。" }, { label: "CREDITS", text: "関係者と権利を正確に表記。" }], children: projectChildren },
-  "/news": { section: "NEWS", code: "06", trail: "SQAHIA DIGITAL / NEWS", title: "変化を、\n正式に知らせる。", english: "NEWS", status: "PREPARING", lead: "SQAHIA Digitalの公式ニュースアーカイブを準備しています。", body: "会社情報、製品公開、研究発表、採用、イベントなどの確定情報は、このページで時系列にお知らせします。現在、公開できるニュースはありません。", principles: [{ label: "OFFICIAL", text: "確定情報の一次発信。" }, { label: "ARCHIVE", text: "発表の履歴を保存。" }, { label: "UPDATE", text: "公開時に順次掲載。" }], children: [{ title: "News Archive", href: "/news/archive", status: "PREPARING", description: "記事公開に向けた公式アーカイブの構造。" }] },
-  "/news/archive": { section: "NEWS", code: "06.1", trail: "NEWS / ARCHIVE", title: "発表を、\n後から辿れる形へ。", english: "NEWS ARCHIVE", status: "PREPARING", lead: "ニュース記事を、公式記録として公開・更新するためのアーカイブです。", body: "製品・会社に関する正式発表は準備中です。初回の正式発表以降は、公開日、対象プロダクト、本文、関連リンク、更新履歴を記事単位で掲載します。", principles: [{ label: "DATE", text: "公開日を記録する。" }, { label: "SOURCE", text: "一次情報を明示する。" }, { label: "REVISION", text: "更新履歴を残す。" }], children: [{ title: "News Archive Setup", href: "/news/archive-setup", status: "CURRENT", description: "公式記録の公開形式を整備したサイト更新。" }] },
+  "/news": { section: "NEWS", code: "06", trail: "SQAHIA DIGITAL / NEWS", title: "変化を、\n正式に知らせる。", english: "NEWS", status: "CURRENT", lead: "SPDEプロジェクトの中止と謝罪に関する公式告知を掲載しています。", body: "会社情報、製品公開、研究発表、採用、イベントなどの確定情報は、このページで時系列にお知らせします。現在公開されている公式告知は、SPDEプロジェクトの中止と謝罪に関する記録です。", principles: [{ label: "OFFICIAL", text: "確定情報の一次発信。" }, { label: "ARCHIVE", text: "発表の履歴を保存。" }, { label: "UPDATE", text: "確定した情報を順次掲載。" }], children: [{ title: "SPDE Cancellation Notice", href: "/news/spde-cancellation", status: "CURRENT", description: "SPDEの中止と謝罪に関する公式告知。" }, { title: "News Archive", href: "/news/archive", status: "PREPARING", description: "記事を継続して整理する公式アーカイブ。" }] },
+  "/news/archive": { section: "NEWS", code: "06.1", trail: "NEWS / ARCHIVE", title: "発表を、\n後から辿れる形へ。", english: "NEWS ARCHIVE", status: "PREPARING", lead: "ニュース記事を、公式記録として公開・更新するためのアーカイブです。", body: "製品・会社に関する正式発表は準備中です。初回の正式発表以降は、公開日、対象プロダクト、本文、関連リンク、更新履歴を記事単位で掲載します。", principles: [{ label: "DATE", text: "公開日を記録する。" }, { label: "SOURCE", text: "一次情報を明示する。" }, { label: "REVISION", text: "更新履歴を残す。" }], children: [{ title: "News Archive Setup", href: "/news/archive-setup", status: "CURRENT", description: "公式記録の公開形式を整備したサイト更新。" }, { title: "SPDE Cancellation Notice", href: "/news/spde-cancellation", status: "CURRENT", description: "SPDEの中止と謝罪に関する公式告知。" }] },
   "/news/archive-setup": { section: "NEWS", code: "06.1.1", trail: "NEWS / ARCHIVE / SETUP", title: "News Archiveの\n公開準備について。", english: "SITE UPDATE / 2026-08-26", status: "CURRENT", lead: "SQAHIA Digitalは、製品・研究・会社情報の正式な発表を記録するNews Archiveの公開形式を整備しました。", body: "このページは、ニュース記事詳細の公開形式を示す初回のサイト更新記録です。HeraixOS Kub、Heraklion、Project：TBLなどの製品・プロジェクトに関する具体的な発表は、本記録には含みません。確定した情報だけを、今後の記事として掲載します。", principles: [{ label: "DATE", text: "2026年8月26日" }, { label: "SCOPE", text: "News Archiveの公開形式。" }, { label: "NEXT", text: "確定情報から記事を追加。" }], note: "本記事はサイト構造の更新記録です。製品の一般提供、リリース日、技術仕様、協業発表を意味するものではありません。" },
-  "/careers": { section: "CAREERS", code: "07", trail: "SQAHIA DIGITAL / CAREERS", title: "次の体験を、\n一緒につくる。", english: "CAREERS", status: "PREPARING", lead: "SQAHIA Digitalは、エンターテイメントを中心に、ソフトウェア開発とSPDEのためのデータ収集にも取り組んでいます。現在は、最初の仲間を迎えるための準備期間です。", body: "募集職種の一覧は公開していますが、応募受付と正式な採用条件の提示はまだ開始していません。未熟さと無邪気さを大切にしながら、面白いと思う方向へ試し、作品と技術を育てる人を迎えられる体制を整えています。応募受付を開始する場合は、募集状態、契約形態、報酬、選考条件を個別に更新します。", principles: [{ label: "WHO", text: "面白いを起点に、まず試せる人。" }, { label: "HOW", text: "未熟さを学びに、無邪気さを行動に変える。" }, { label: "WHEN", text: "体制と募集条件が整い次第、受付開始。" }], careers: true, note: "募集職種の一覧を公開しました。各職種は募集準備中・将来募集予定・制度準備中のいずれかで、現在すべての職種が募集中という意味ではありません。" },
+  "/news/spde-cancellation": { section: "NEWS", code: "06.1.2", trail: "NEWS / SPDE CANCELLATION", title: "SPDEを、\n中止したことについて。", english: "OFFICIAL NOTICE / 2026-12-09", status: "CURRENT", lead: "SPDEに関する掲載と情報発信について、広告・宣伝であることの表示が不十分なまま、ステルスマーケティングと受け取られる状態を生じさせました。", body: "関係者と閲覧者の皆さまにご迷惑とご不信を招いたことをお詫びします。SPDEプロジェクトは中止し、関連する募集、宣伝、将来計画の掲載を停止しました。今後は広告・協賛・提供・個人的な意見を明確に区別し、掲載前の確認手順と表示ルールを整備します。", principles: [{ label: "DATE", text: "2026年12月9日" }, { label: "DECISION", text: "SPDEプロジェクトを中止。" }, { label: "PREVENTION", text: "表示ルールと確認手順を整備。" }], note: "事実関係や対応に変更がある場合は、公式サイトで更新します。" },
+  "/careers": { section: "CAREERS", code: "07", trail: "SQAHIA DIGITAL / CAREERS", title: "次の体験を、\n一緒につくる。", english: "CAREERS", status: "PREPARING", lead: "SQAHIA Digitalは、エンターテイメントを中心に、ソフトウェア開発と研究記録の整備に取り組んでいます。現在は、最初の仲間を迎えるための準備期間です。", body: "募集職種の一覧は公開していますが、応募受付と正式な採用条件の提示はまだ開始していません。未熟さと無邪気さを大切にしながら、面白いと思う方向へ試し、作品と技術を育てる人を迎えられる体制を整えています。応募受付を開始する場合は、募集状態、契約形態、報酬、選考条件を個別に更新します。", principles: [{ label: "WHO", text: "面白いを起点に、まず試せる人。" }, { label: "HOW", text: "未熟さを学びに、無邪気さを行動に変える。" }, { label: "WHEN", text: "体制と募集条件が整い次第、受付開始。" }], careers: true, note: "募集職種の一覧を公開しました。各職種は募集準備中・将来募集予定・制度準備中のいずれかで、現在すべての職種が募集中という意味ではありません。" },
   "/contact": {
     section: "CONTACT", code: "08", trail: "SQAHIA DIGITAL / CONTACT", title: "正しい窓口へ、\n正確に届ける。", english: "CONTACT", status: "PREPARING",
     lead: "事業、報道、採用、一般のお問い合わせを、専用フォームで受け付けています。",
