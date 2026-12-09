@@ -105,7 +105,7 @@ describe("product enterprise page tree", () => {
   });
 
   it("publishes the SPDE apology and cancellation notice without leaving an active roadmap", () => {
-    ["SPDE / CANCELLATION NOTICE", "表示が不十分なまま", "SPDEプロジェクトは中止しました", "広告・協賛・提供・意見の区別を明確化", "news/spde-cancellation"].forEach((term) => {
+    ["SPDE / CANCELLATION NOTICE", "ユーザーや消費者の皆様にスポンサーの商品であることを隠して体験させる内容", "この部分がステルスマーケティングに該当するため", "SPDEプロジェクトを中止し", "スポンサーの商品であることを隠して体験させる内容を募集・掲載", "news/spde-cancellation"].forEach((term) => {
       expect(corporateSource).toContain(term);
     });
     expect(corporateSource).not.toContain("SPDEは、既存事業とは異なる新しい技術・サービスを研究する、将来の成長領域です。");
