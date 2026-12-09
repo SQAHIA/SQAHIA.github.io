@@ -104,6 +104,14 @@ describe("product enterprise page tree", () => {
     });
   });
 
+  it("publishes the SPDE apology and cancellation notice without leaving an active roadmap", () => {
+    ["SPDE / CANCELLATION NOTICE", "表示が不十分なまま", "SPDEプロジェクトは中止しました", "広告・協賛・提供・意見の区別を明確化", "news/spde-cancellation"].forEach((term) => {
+      expect(corporateSource).toContain(term);
+    });
+    expect(corporateSource).not.toContain("SPDEは、既存事業とは異なる新しい技術・サービスを研究する、将来の成長領域です。");
+    expect(homeSource).not.toContain("SPDEによるデータ収集");
+  });
+
   it("publishes the attached common terms with IGRA-specific provisions", () => {
     ["SQAHIA Digital 共通利用規約", "第5章　IGRAプラットフォーム特則", "第24条（分離可能性）", "制定日：2026年10月10日", "代表者："].forEach((term) => {
       expect(termsSource).toContain(term);

@@ -26,6 +26,7 @@ import { careerRoles } from "@/content/careers";
 
 type Status = "CURRENT" | "FUTURE PLAN" | "PREPARING";
 type Child = { title: string; href: string; status: Status; description: string };
+type DetailCard = { label: string; title: string; body: string };
 type PageData = {
   section: string;
   code: string;
@@ -117,9 +118,9 @@ const contactChildren: Child[] = [
 const pages: Record<string, PageData> = {
   "/about": {
     section: "ABOUT", code: "01", trail: "SQAHIA DIGITAL / ABOUT", title: "考え方から、\n事業を整える。", english: "ABOUT SQAHIA", status: "CURRENT",
-    lead: "SQAHIA Digitalは、エンターテイメントを主に行い、ソフトウェアの開発やSPDEによるデータ収集にも取り組む団体です。",
+    lead: "SQAHIA Digitalは、エンターテイメントを主に行い、ソフトウェアの開発と研究記録の整備に取り組む団体です。",
     body: "ここでは、現在の活動を支える考え方と、法人化後を見据えたエンターテイメントを主軸とする事業構想を分けて公開します。確定していない計画は、将来計画であることを明示します。",
-    principles: [{ label: "NOW", text: "現在は個人事業主として活動しています。" }, { label: "ENTERTAINMENT", text: "エンターテイメントを主に行います。" }, { label: "BEYOND", text: "ソフトウェア開発とSPDEデータ収集にも取り組みます。" }], children: aboutChildren,
+    principles: [{ label: "NOW", text: "現在は個人事業主として活動しています。" }, { label: "ENTERTAINMENT", text: "エンターテイメントを主に行います。" }, { label: "RECORD", text: "ソフトウェア開発と研究記録を整備します。" }], children: aboutChildren,
   },
   "/about/philosophy": {
     section: "ABOUT", code: "01.1", trail: "ABOUT / PHILOSOPHY", title: "デジタルで、\n新しい体験を。", english: "PHILOSOPHY", status: "CURRENT",
@@ -136,12 +137,12 @@ const pages: Record<string, PageData> = {
   "/about/vision": {
     section: "ABOUT", code: "01.3", trail: "ABOUT / VISION", title: "体験と技術を、\n同時に育てる。", english: "VISION", status: "FUTURE PLAN",
     lead: "単なるゲームメーカーでも、単なるソフトウェア会社でもない。デジタルエンターテインメントとテクノロジーを融合する企業像を描いています。",
-    body: "Entertainmentが人を楽しませ、Softwareが新しい技術をつくり、SPDEが未知の領域を探る。異なる領域を長期的に育てることで、SQAHIA Digital独自の企業価値を構築することを目指します。",
-    principles: [{ label: "ENTERTAINMENT", text: "人と市場につながる体験。" }, { label: "SOFTWARE", text: "体験を成立させる技術資産。" }, { label: "SPDE", text: "次の可能性を探る新規領域。" }], note: "この企業像は投資家向け事業計画書に基づく将来構想です。",
+    body: "Entertainmentが人を楽しませ、Softwareが新しい技術をつくる。現在はこの二つの基盤と研究記録の整備に集中します。",
+    principles: [{ label: "ENTERTAINMENT", text: "人と市場につながる体験。" }, { label: "SOFTWARE", text: "体験を成立させる技術資産。" }, { label: "RECORD", text: "検証と判断を公式に残す。" }], note: "この企業像は投資家向け事業計画書に基づく将来構想です。",
   },
   "/about/company": {
     section: "ABOUT", code: "01.4", trail: "ABOUT / COMPANY", title: "現在地を、\n正確に伝える。", english: "COMPANY", status: "CURRENT",
-    lead: "SQAHIA Digital（スカヒアデジタル）は、エンターテイメントを主軸にソフトウェア開発とSPDEによるデータ収集にも取り組む、現在は個人事業主の活動体です。",
+    lead: "SQAHIA Digital（スカヒアデジタル）は、エンターテイメントを主軸にソフトウェア開発と研究記録の整備に取り組む、現在は個人事業主の活動体です。",
     body: "事業開始日は2025年12月25日です。現在の事業形態、代表者、公開所在地などの確定情報と、法人化に向けた将来計画を分けて掲載します。電話番号と受付時間は非公開です。",
     principles: [{ label: "NAME", text: "SQAHIA Digital（スカヒアデジタル）" }, { label: "STATUS", text: "個人事業主（現在）" }, { label: "START", text: "2025年12月25日に事業開始" }], note: "法人化予定日は2028年12月25日です。法人化前のため、法人番号、資本金、登記上の本店所在地などは未確定・未掲載です。",
     corporateInfo: [
@@ -164,7 +165,7 @@ const pages: Record<string, PageData> = {
   "/about/organization": {
     section: "ABOUT", code: "01.6", trail: "ABOUT / ORGANIZATION", title: "小さく始め、\n深く編成する。", english: "ORGANIZATION", status: "FUTURE PLAN",
     lead: "将来の創業時組織は、HQ、Entertainment、Softwareの最小構成から始める計画です。",
-    body: "HQが事業戦略、財務、採用、契約、外部連携を統括し、EntertainmentとSoftwareが各領域の開発を担います。SPDEは基盤を整えた4年目以降に始動する構想です。",
+    body: "HQが事業戦略、財務、採用、契約、外部連携を統括し、EntertainmentとSoftwareが各領域の開発を担います。SPDEは中止され、4年目以降に始動する計画も取り下げました。",
     principles: [{ label: "HQ / 01", text: "経営・事業計画・ブランドを統括。" }, { label: "ENT / 02", text: "デジタルエンターテインメントを担当。" }, { label: "SFT / 01", text: "ソフトウェアと技術開発を担当。" }], note: "人員数・組織構成は、事業計画上の想定であり、現在の体制ではありません。",
   },
   "/business": {
@@ -192,10 +193,10 @@ const pages: Record<string, PageData> = {
     principles: [{ label: "SCOPE", text: "デバイスと体験の関係を研究。" }, { label: "STATUS", text: "具体的な製品・計画は未公表。" }, { label: "UPDATE", text: "検討が進み次第、公式情報を更新。" }], projectHighlight: { title: "Project：LanguageHaven", english: "PUBLIC PROJECT / HARDWARE ENTERTAINMENT", status: "公開", body: "Project：LanguageHavenは、HeraixOS_Kubを軸に進めるHardware Entertainmentの公開プロジェクトです。協力はHeraix Computer Science Department（仮）。詳細な仕様・提供時期・開発体制は、確定した情報から順次更新します。" }, note: "このページは以前のBusiness分類を残すアーカイブ記録です。Project：LanguageHavenの公式記録はProjectsからも確認できます。",
   },
   "/business/spde": {
-    section: "BUSINESS", code: "02.4", trail: "BUSINESS / SPDE", title: "次の領域を、\n研究から始める。", english: "SPDE", status: "FUTURE PLAN",
-    lead: "SPDEは、既存事業とは異なる新しい技術・サービスを研究する、将来の成長領域です。",
-    body: "最初の3年間で経営、技術、収益の基盤を整えた後、4年目から始動することを計画しています。サービス仕様は固定せず、研究開発、市場調査、技術検証を踏まえて段階的に決定します。",
-    principles: [{ label: "TIMING", text: "事業開始4年目以降を想定。" }, { label: "RESEARCH", text: "市場調査と技術検証を優先。" }, { label: "FLEXIBILITY", text: "詳細な仕様は段階的に定義。" }], note: "このページは以前の事業計画の記録です。SPDEの正式名称・サービス内容は未確定で、現在の事業構造ではR&DとResearchの文脈で検討しています。",
+    section: "BUSINESS", code: "02.4", trail: "BUSINESS / SPDE", title: "SPDEを、\n終了した記録として残す。", english: "SPDE / CANCELLATION NOTICE", status: "CURRENT",
+    lead: "SPDEに関する掲載と情報発信について、広告・宣伝であることの表示が不十分なまま、ステルスマーケティングと受け取られる状態を生じさせました。",
+    body: "関係者と閲覧者の皆さまにご迷惑とご不信を招いたことをお詫びします。問題を重く受け止め、SPDEプロジェクトは中止しました。関連する募集、宣伝、将来計画の掲載も停止します。",
+    principles: [{ label: "APOLOGY", text: "表示と情報発信について謝罪。" }, { label: "DECISION", text: "SPDEプロジェクトを中止。" }, { label: "PREVENTION", text: "広告・協賛・提供・意見の区別を明確化。" }], note: "今後は掲載前の確認手順と表示ルールを整備します。事実関係や対応に変更がある場合は、公式サイトで更新します。",
   },
   "/products": {
     section: "PRODUCTS", code: "03", trail: "SQAHIA DIGITAL / PRODUCTS", title: "つくっているものを、\n正確に伝える。", english: "PRODUCTS", status: "PREPARING",
@@ -245,10 +246,11 @@ const pages: Record<string, PageData> = {
   "/technology-map": { section: "ECOSYSTEM", code: "08", trail: "SQAHIA DIGITAL / TECHNOLOGY MAP", title: "技術と製品を、\nひとつの地図に。", english: "SQAHIA DIGITAL ECOSYSTEM", status: "FUTURE PLAN", lead: "SQAHIA Digitalの事業、技術、製品がどのようにつながるかを示すエコシステムマップです。", body: "Software、AI、Entertainmentの各領域から、HeraixOS、Heraklion、Heraix IGRACへ接続し、Kub、API、Runtime、Store、Studioなどの構想へ広げます。各要素の公開状況は異なります。", principles: [{ label: "SOFTWARE", text: "HeraixOS / Kub / API / Runtime。" }, { label: "AI", text: "Heraklion / LLM / Agents。" }, { label: "ENTERTAINMENT", text: "IGRAC / Gaming / TBL。" }] },
   "/garage": { section: "PROJECTS", code: "11.1", trail: "PROJECTS / GARAGE SYSTEM", title: "アイデアを、\nエンターテインメントに。", english: "GARAGE SYSTEM / THIRD-PARTY GARAGE", status: "FUTURE PLAN", lead: "Garage制度は、外部のクリエイターや小さなチームの「やってみたい」を、短期間・小予算で試すためのSQAHIA Digitalの参加制度です。", body: "完成された企画だけを求めるのではなく、まだ粗いアイデアを持ち寄り、試作・検証・改善を通じて次の形を見つけます。成功した企画はProjectへ進み、継続的な制作体制で育てます。成立しない場合も、経験を次の挑戦へ活かすことを大切にします。", principles: [{ label: "TRY", text: "新しいアイデアを小さく始める。" }, { label: "MAKE", text: "実際に動く試作をつくる。" }, { label: "LEARN", text: "反応とデータから次を判断する。" }], garageSystem: { intro: "Garageは、アイデアと事業の間に置く実験のステージです。SQAHIA Digitalがすべてを約束する制度ではなく、企画の相性、実現可能性、参加条件を確認しながら一緒に進めます。", stages: [{ label: "アイデア", english: "IDEA", detail: "誰かの「やってみたい」から始まります。", bullets: ["企画・コンセプト作成", "市場調査・初期構想", "参加メンバーの確認"] }, { label: "Garage", english: "GARAGE", detail: "少人数・短期間・小予算で、アイデアを実験します。", bullets: ["目安：3〜5人", "目安：約3か月", "予算・権利・役割を事前確認"] }, { label: "Project", english: "PROJECT", detail: "Garageの結果をもとに、本格的な開発・検証へ進みます。", bullets: ["詳細設計", "開発・制作", "テスト・改善・事業性評価"] }, { label: "Studio", english: "STUDIO", detail: "継続して制作する専属チームを編成します。", bullets: ["専門チーム編成", "大規模開発・制作", "品質管理・マーケティング準備"] }, { label: "Business", english: "BUSINESS", detail: "継続的な事業として、作品とサービスを届けます。", bullets: ["サービス運営", "販売・収益化", "ブランド展開・継続"] }], roles: [{ label: "試す", detail: "新しいアイデアを小さく始め、リスクを抑えて実験します。" }, { label: "作る", detail: "企画書だけで終わらせず、実際に動くものへ変えます。" }, { label: "検証する", detail: "ユーザーの反応やデータをもとに、次の価値を判断します。" }, { label: "撤退する", detail: "うまくいかない場合は、潔く撤退し、学びを次の挑戦へ活かします。" }], outcomes: [{ label: "成功", detail: "Projectへ進み、継続的な開発・制作を検討します。" }, { label: "不成立", detail: "Sunset Ruleにより終了し、成果物・経験・判断理由を次へ活かします。" }], cta: { href: contactFormUrl, label: "サードパーティーガレージへ参加申請する", note: "Microsoft Formsが新しいタブで開きます。フォーム送信後、企画内容・参加条件・権利関係などを確認します。現時点では参加を確約するものではありません。" } }, note: "Garage制度、予算、期間、採択基準、権利条件は将来計画です。参加募集の開始時期や具体的な条件は、運用体制が整い次第このページで更新します。" },
   "/projects": { section: "PROJECTS", code: "11", trail: "SQAHIA DIGITAL / PROJECTS", title: "プロジェクトを、\n記録として残す。", english: "PROJECTS", status: "CURRENT", lead: "SQAHIA Digitalの公開プロジェクトと研究記録を一覧するアーカイブです。", body: "Project：TBL、Project：LanguageHaven、研究開発など、公開範囲が確定したものから目的、背景、更新記録を整理します。各プロジェクトの状態と情報量は異なります。", principles: [{ label: "PUBLIC", text: "公開可能なプロジェクトを記録。" }, { label: "PROCESS", text: "背景と設計の判断を残す。" }, { label: "CREDITS", text: "関係者と権利を正確に表記。" }], children: projectChildren },
-  "/news": { section: "NEWS", code: "06", trail: "SQAHIA DIGITAL / NEWS", title: "変化を、\n正式に知らせる。", english: "NEWS", status: "PREPARING", lead: "SQAHIA Digitalの公式ニュースアーカイブを準備しています。", body: "会社情報、製品公開、研究発表、採用、イベントなどの確定情報は、このページで時系列にお知らせします。現在、公開できるニュースはありません。", principles: [{ label: "OFFICIAL", text: "確定情報の一次発信。" }, { label: "ARCHIVE", text: "発表の履歴を保存。" }, { label: "UPDATE", text: "公開時に順次掲載。" }], children: [{ title: "News Archive", href: "/news/archive", status: "PREPARING", description: "記事公開に向けた公式アーカイブの構造。" }] },
-  "/news/archive": { section: "NEWS", code: "06.1", trail: "NEWS / ARCHIVE", title: "発表を、\n後から辿れる形へ。", english: "NEWS ARCHIVE", status: "PREPARING", lead: "ニュース記事を、公式記録として公開・更新するためのアーカイブです。", body: "製品・会社に関する正式発表は準備中です。初回の正式発表以降は、公開日、対象プロダクト、本文、関連リンク、更新履歴を記事単位で掲載します。", principles: [{ label: "DATE", text: "公開日を記録する。" }, { label: "SOURCE", text: "一次情報を明示する。" }, { label: "REVISION", text: "更新履歴を残す。" }], children: [{ title: "News Archive Setup", href: "/news/archive-setup", status: "CURRENT", description: "公式記録の公開形式を整備したサイト更新。" }] },
+  "/news": { section: "NEWS", code: "06", trail: "SQAHIA DIGITAL / NEWS", title: "変化を、\n正式に知らせる。", english: "NEWS", status: "CURRENT", lead: "SPDEプロジェクトの中止と謝罪に関する公式告知を掲載しています。", body: "会社情報、製品公開、研究発表、採用、イベントなどの確定情報は、このページで時系列にお知らせします。現在公開されている公式告知は、SPDEプロジェクトの中止と謝罪に関する記録です。", principles: [{ label: "OFFICIAL", text: "確定情報の一次発信。" }, { label: "ARCHIVE", text: "発表の履歴を保存。" }, { label: "UPDATE", text: "確定した情報を順次掲載。" }], children: [{ title: "SPDE Cancellation Notice", href: "/news/spde-cancellation", status: "CURRENT", description: "SPDEの中止と謝罪に関する公式告知。" }, { title: "News Archive", href: "/news/archive", status: "PREPARING", description: "記事を継続して整理する公式アーカイブ。" }] },
+  "/news/archive": { section: "NEWS", code: "06.1", trail: "NEWS / ARCHIVE", title: "発表を、\n後から辿れる形へ。", english: "NEWS ARCHIVE", status: "PREPARING", lead: "ニュース記事を、公式記録として公開・更新するためのアーカイブです。", body: "製品・会社に関する正式発表は準備中です。初回の正式発表以降は、公開日、対象プロダクト、本文、関連リンク、更新履歴を記事単位で掲載します。", principles: [{ label: "DATE", text: "公開日を記録する。" }, { label: "SOURCE", text: "一次情報を明示する。" }, { label: "REVISION", text: "更新履歴を残す。" }], children: [{ title: "News Archive Setup", href: "/news/archive-setup", status: "CURRENT", description: "公式記録の公開形式を整備したサイト更新。" }, { title: "SPDE Cancellation Notice", href: "/news/spde-cancellation", status: "CURRENT", description: "SPDEの中止と謝罪に関する公式告知。" }] },
   "/news/archive-setup": { section: "NEWS", code: "06.1.1", trail: "NEWS / ARCHIVE / SETUP", title: "News Archiveの\n公開準備について。", english: "SITE UPDATE / 2026-08-26", status: "CURRENT", lead: "SQAHIA Digitalは、製品・研究・会社情報の正式な発表を記録するNews Archiveの公開形式を整備しました。", body: "このページは、ニュース記事詳細の公開形式を示す初回のサイト更新記録です。HeraixOS Kub、Heraklion、Project：TBLなどの製品・プロジェクトに関する具体的な発表は、本記録には含みません。確定した情報だけを、今後の記事として掲載します。", principles: [{ label: "DATE", text: "2026年8月26日" }, { label: "SCOPE", text: "News Archiveの公開形式。" }, { label: "NEXT", text: "確定情報から記事を追加。" }], note: "本記事はサイト構造の更新記録です。製品の一般提供、リリース日、技術仕様、協業発表を意味するものではありません。" },
-  "/careers": { section: "CAREERS", code: "07", trail: "SQAHIA DIGITAL / CAREERS", title: "次の体験を、\n一緒につくる。", english: "CAREERS", status: "PREPARING", lead: "SQAHIA Digitalは、エンターテイメントを中心に、ソフトウェア開発とSPDEのためのデータ収集にも取り組んでいます。現在は、最初の仲間を迎えるための準備期間です。", body: "募集職種の一覧は公開していますが、応募受付と正式な採用条件の提示はまだ開始していません。未熟さと無邪気さを大切にしながら、面白いと思う方向へ試し、作品と技術を育てる人を迎えられる体制を整えています。応募受付を開始する場合は、募集状態、契約形態、報酬、選考条件を個別に更新します。", principles: [{ label: "WHO", text: "面白いを起点に、まず試せる人。" }, { label: "HOW", text: "未熟さを学びに、無邪気さを行動に変える。" }, { label: "WHEN", text: "体制と募集条件が整い次第、受付開始。" }], careers: true, note: "募集職種の一覧を公開しました。各職種は募集準備中・将来募集予定・制度準備中のいずれかで、現在すべての職種が募集中という意味ではありません。" },
+  "/news/spde-cancellation": { section: "NEWS", code: "06.1.2", trail: "NEWS / SPDE CANCELLATION", title: "SPDEを、\n中止したことについて。", english: "OFFICIAL NOTICE / 2026-12-09", status: "CURRENT", lead: "SPDEに関する掲載と情報発信について、広告・宣伝であることの表示が不十分なまま、ステルスマーケティングと受け取られる状態を生じさせました。", body: "関係者と閲覧者の皆さまにご迷惑とご不信を招いたことをお詫びします。SPDEプロジェクトは中止し、関連する募集、宣伝、将来計画の掲載を停止しました。今後は広告・協賛・提供・個人的な意見を明確に区別し、掲載前の確認手順と表示ルールを整備します。", principles: [{ label: "DATE", text: "2026年12月9日" }, { label: "DECISION", text: "SPDEプロジェクトを中止。" }, { label: "PREVENTION", text: "表示ルールと確認手順を整備。" }], note: "事実関係や対応に変更がある場合は、公式サイトで更新します。" },
+  "/careers": { section: "CAREERS", code: "07", trail: "SQAHIA DIGITAL / CAREERS", title: "次の体験を、\n一緒につくる。", english: "CAREERS", status: "PREPARING", lead: "SQAHIA Digitalは、エンターテイメントを中心に、ソフトウェア開発と研究記録の整備に取り組んでいます。現在は、最初の仲間を迎えるための準備期間です。", body: "募集職種の一覧は公開していますが、応募受付と正式な採用条件の提示はまだ開始していません。未熟さと無邪気さを大切にしながら、面白いと思う方向へ試し、作品と技術を育てる人を迎えられる体制を整えています。応募受付を開始する場合は、募集状態、契約形態、報酬、選考条件を個別に更新します。", principles: [{ label: "WHO", text: "面白いを起点に、まず試せる人。" }, { label: "HOW", text: "未熟さを学びに、無邪気さを行動に変える。" }, { label: "WHEN", text: "体制と募集条件が整い次第、受付開始。" }], careers: true, note: "募集職種の一覧を公開しました。各職種は募集準備中・将来募集予定・制度準備中のいずれかで、現在すべての職種が募集中という意味ではありません。" },
   "/contact": {
     section: "CONTACT", code: "08", trail: "SQAHIA DIGITAL / CONTACT", title: "正しい窓口へ、\n正確に届ける。", english: "CONTACT", status: "PREPARING",
     lead: "事業、報道、採用、一般のお問い合わせを、専用フォームで受け付けています。",
@@ -261,6 +263,105 @@ const pages: Record<string, PageData> = {
   "/contact/general": { section: "CONTACT", code: "08.4", trail: "CONTACT / GENERAL", title: "General\nContact", english: "GENERAL CONTACT", status: "PREPARING", lead: "その他のお問い合わせ窓口です。", body: "ご相談内容が他の窓口に当てはまらない場合は、指定のMicrosoft Formsフォームからお送りください。", principles: [{ label: "GENERAL", text: "一般のお問い合わせ。" }, { label: "RESPONSE", text: "対応範囲は準備中。" }, { label: "STATUS", text: "連絡先は未公開。" }] },
 };
 
+const sectionExpansion: Record<string, DetailCard[]> = {
+  ABOUT: [
+    { label: "READ THIS", title: "現在と構想を分けて読む", body: "CURRENTは現在確認できる事実、PREPARINGは公開準備中の領域、FUTURE PLANは法人化後を含む構想を示します。確定していない計画を実績として扱いません。" },
+    { label: "WORKING METHOD", title: "小さく試し、記録する", body: "企画をいきなり大きく固定せず、目的・仮説・試作・反応・次の判断を順に記録します。うまくいかなかった試みも、次の制作に使える知識として残します。" },
+    { label: "NEXT UPDATE", title: "事実が増えた時に更新", body: "活動、公開プロジェクト、組織、法人化計画に新しい確定情報が生まれた時点で、日付と状態を明示してこのサイトへ追加します。" },
+  ],
+  BUSINESS: [
+    { label: "VALUE LOOP", title: "体験から技術へ、技術から体験へ", body: "エンターテインメントで見つけた課題をソフトウェアへ戻し、技術で得た可能性を作品へ戻す循環を事業の基本単位として考えています。" },
+    { label: "OPERATING MODEL", title: "領域ごとに公開状態を管理", body: "現在活動している領域、制作・検証を準備している領域、法人化後に広げる領域を混在させず、各ページのステータスで明示します。" },
+    { label: "NEXT UPDATE", title: "公開できる成果から追加", body: "プロジェクトの目的、参加方法、提供条件、対応環境などが確定したものから、ニュース・製品・プロジェクト記録へ反映します。" },
+  ],
+  PRODUCTS: [
+    { label: "PRODUCT RECORD", title: "製品と研究を同じ基準で記録", body: "製品名だけでなく、目的、利用者、提供状態、対応環境、更新履歴、未確定事項を一緒に掲載し、構想と提供中の機能を区別します。" },
+    { label: "RELEASE GATE", title: "公開前に確認すること", body: "配布物、ライセンス、システム要件、インストール方法、既知の問題、問い合わせ先が揃うまでは、ダウンロード可能とは表示しません。" },
+    { label: "NEXT UPDATE", title: "仕様・デモ・リリースノート", body: "各プロダクトで公開条件が整い次第、画面、仕様、対応環境、変更履歴をページ単位で追加します。未実装の機能は予定として表示します。" },
+  ],
+  TECHNOLOGY: [
+    { label: "ARCHITECTURE", title: "再利用できる技術を育てる", body: "OS、Runtime、API、開発ツールなどを単発の制作物ではなく、複数の作品やサービスへ応用できる技術資産として整理します。" },
+    { label: "ENGINEERING NOTE", title: "採用技術は確定後に明記", body: "技術名を将来の候補として紹介することと、実際に採用・公開していることを分けます。公開する仕様には対象バージョンと検証範囲を添えます。" },
+    { label: "NEXT UPDATE", title: "開発者向け資料を段階公開", body: "API仕様、サンプル、ビルド手順、互換性、変更履歴など、外部の開発者が再現できる情報から順に追加します。" },
+  ],
+  RESEARCH: [
+    { label: "RESEARCH LOGIC", title: "問い・試作・判断を残す", body: "研究ページでは、何を知りたいのか、どの方法を試したのか、何が分かったのか、次に何をしないのかを記録します。" },
+    { label: "STATUS", title: "Active / Experimental / Archived", body: "進行中、検証中、開発停止・保存の状態を分けます。アーカイブは現行製品や開発継続を意味せず、過去の判断を参照するための記録です。" },
+    { label: "NEXT UPDATE", title: "検証結果と資料を追加", body: "再現可能な結果、公開可能な資料、更新日が揃った研究から、プロジェクトログやニュースアーカイブへ接続します。" },
+  ],
+  "QA & SECURITY": [
+    { label: "QUALITY LOOP", title: "作る前から検証を設計", body: "要件、実装、テスト、既知の問題、リリース判断を分けて記録し、問題を隠すのではなく、利用者が判断できる情報として公開します。" },
+    { label: "SECURITY", title: "機密情報をフォームへ送らない", body: "脆弱性の可能性を連絡する場合も、パスワード、トークン、個人情報、第三者の機密情報は送信しないでください。再現に必要な最小限の情報だけを共有してください。" },
+    { label: "NEXT UPDATE", title: "報告範囲と対応方針を明文化", body: "製品の一般提供と運用体制が整った段階で、対応バージョン、受付方法、公開方針、更新履歴を正式版として掲載します。" },
+  ],
+  DOWNLOADS: [
+    { label: "DOWNLOAD POLICY", title: "配布物は検証情報とセット", body: "ファイルだけを置くのではなく、対象環境、インストール方法、サイズ、ハッシュ、ライセンス、既知の問題を同じリリース記録に掲載します。" },
+    { label: "CURRENT STATE", title: "公開可能な製品は準備中", body: "現時点では一般向けの正式な製品ダウンロードを掲載していません。非公式ミラーや未検証ファイルを公式配布物として扱いません。" },
+    { label: "NEXT UPDATE", title: "公式リリースページを追加", body: "HeraixOS Kubなどの配布条件が整った場合、リリース番号、対応環境、導入手順、SHA-256、変更履歴をまとめて公開します。" },
+  ],
+  PROJECTS: [
+    { label: "PROJECT RECORD", title: "目的・状態・関係者を明記", body: "各プロジェクトは、何をつくるのか、現在どの段階か、誰が関わるのか、どこまで公開できるのかを分けて記録します。" },
+    { label: "PARTICIPATION", title: "参加方法はプロジェクトごとに異なる", body: "TBLの閲覧、Garageへの提案、将来の協力募集などは同じものではありません。参加条件と受付状況が確定したページだけで案内します。" },
+    { label: "NEXT UPDATE", title: "更新ログと成果物を接続", body: "公開できる成果物、変更点、終了理由、次の判断をニュースや各プロジェクトページから追えるように整備します。" },
+  ],
+  NEWS: [
+    { label: "EDITORIAL POLICY", title: "確定した情報だけを発表", body: "ニュースは宣伝用の予告ではなく、会社情報、製品、研究、採用、協業に関する確認済みの一次記録として掲載します。" },
+    { label: "ARTICLE FORMAT", title: "日付・対象・変更点を残す", body: "記事には公開日、対象ページや製品、発表内容、関連リンク、更新履歴を付け、後から読んでも状況を理解できる形にします。" },
+    { label: "NEXT UPDATE", title: "最初の正式発表から運用開始", body: "公開可能な製品リリース、会社情報の更新、研究成果が確定した時点で、News Archiveへ記事を追加します。" },
+  ],
+  CAREERS: [
+    { label: "WORK STYLE", title: "未熟さを、学びに変える", body: "完成された経歴だけでなく、つくったもの、試したこと、考えた過程を重視する採用方針を将来の基準として検討しています。" },
+    { label: "CURRENT STATE", title: "職種一覧は計画段階", body: "掲載している20職種は受け入れ体制を考えるためのカタログです。すべての職種が現在募集中ではなく、条件は正式募集時に更新します。" },
+    { label: "NEXT UPDATE", title: "募集条件を個別に公開", body: "応募受付を開始する場合は、対象職種、契約形態、報酬、作業場所、選考方法、個人情報の扱いを職種ごとに明示します。" },
+  ],
+  CONTACT: [
+    { label: "BEFORE SENDING", title: "目的と背景を簡潔に", body: "お問い合わせの目的、関連するページやプロジェクト、希望する連絡内容、返信が必要かどうかを整理して送信してください。" },
+    { label: "DO NOT SEND", title: "機密情報は記載しない", body: "パスワード、認証トークン、決済情報、第三者の個人情報、未公開の機密資料はフォームへ入力しないでください。" },
+    { label: "NEXT STEP", title: "窓口と内容を確認して返信", body: "送信内容を確認し、必要に応じて追加情報を依頼します。返信時間や受付時間は公開していないため、緊急対応を保証する窓口ではありません。" },
+  ],
+};
+
+const routeExpansion: Record<string, DetailCard[]> = {
+  "/about/company": [
+    { label: "CONFIRMED FACTS", title: "現在の事業者情報", body: "正式名称、代表者、静岡県沼津市という所在地表示、2025年12月25日の事業開始日は現在公開している確定情報です。電話番号の全体と受付時間は非公開です。" },
+    { label: "LEGAL STATUS", title: "法人化前の個人事業主", body: "現在は個人事業主として活動しています。法人番号、資本金、登記上の本店所在地など、法人化後に確定する情報は掲載していません。" },
+    { label: "PLANNED MILESTONE", title: "2028年12月25日を法人化予定日として記録", body: "法人化予定日は将来計画であり、設立済みであることや実現を保証するものではありません。変更が生じた場合は公式ページで更新します。" },
+  ],
+  "/business/entertainment": [
+    { label: "PUBLIC PROJECT", title: "Project：TBLを現在の入口に", body: "TBLは現在公開しているEntertainment領域の記録です。四人のベースメンバーを起点に、人物・関係・出来事を加えて物語を広げる、ソフトを所持しないストーリーメーカーとして説明しています。" },
+    { label: "SCOPE", title: "ゲーム・映像・音楽・参加型表現", body: "将来のEntertainment領域では、ゲームだけに限定せず、映像、音楽、インタラクティブコンテンツ、デジタルアートなどを検討します。具体的な提供時期は未確定です。" },
+    { label: "NEXT UPDATE", title: "TBLのガイドラインと更新記録", body: "公開可能な人物設定、参加ルール、更新ログ、権利表記をTBL Forumと関連ページへ順次追加します。" },
+  ],
+  "/products/heraixos": [
+    { label: "PRODUCT STATUS", title: "HeraixOSは準備中のプラットフォーム", body: "HeraixOSはコンピューティング環境、Runtime、Store、Studioを含む構想です。一般提供中のOSや完成済み製品としては案内していません。" },
+    { label: "KUB RECORD", title: "Kubの仕様は未確定部分を明示", body: "CPUアーキテクチャ、対応ハードウェア、起動方式、配布形式、ライセンスは正式公開前です。推測で対応環境やリリース日を記載しません。" },
+    { label: "NEXT UPDATE", title: "対応環境と導入手順を追加", body: "検証済みのビルドができた段階で、対応環境、インストール手順、既知の問題、ハッシュ、変更履歴をKub詳細とDownloadsへ掲載します。" },
+  ],
+  "/products/heraix-igrac": [
+    { label: "PLATFORM SCOPE", title: "IGRAは総合ゲームプラットフォーム構想", body: "Heraix IGRACは、ゲームハードウェア、ゲームソフト、オンラインサービスを含む総合ゲームプラットフォームとして構想しています。商標利用許諾制度だけを指すものではありません。" },
+    { label: "THREE LAYERS", title: "Create / Play / Publish", body: "つくる人、遊ぶ人、公開する人を分断せず、制作環境、ゲーム体験、配信・運用の接点を設計することを目指します。仕様や提供時期は未確定です。" },
+    { label: "NEXT UPDATE", title: "構成要素と利用条件を分けて公開", body: "ハードウェア、ソフトウェア、オンライン機能ごとに、実装状況、利用条件、対応環境、ライセンスを確定した範囲で掲載します。" },
+  ],
+  "/products/heraklion": [
+    { label: "RESEARCH STATUS", title: "サービス提供ではなく研究記録", body: "HeraklionはAI・LLM・マルチエージェントの研究開発プロジェクトです。一般利用可能なAIサービス、API、モデル提供を意味しません。" },
+    { label: "ARCHITECTURE", title: "目的・計画・実行・検証の分離", body: "HQが目的と制約を整理し、Plannerが計画し、Executorが行動し、Reviewerが結果を確認する概念モデルを記録しています。" },
+    { label: "NEXT UPDATE", title: "実験条件と評価方法を追加", body: "公開できる実験が生まれた場合、入力条件、使用モデル、評価方法、失敗例、再現手順を研究ノートとして追加します。" },
+  ],
+  "/contact": [
+    { label: "ONE FORM", title: "公式Microsoft Formsへ集約", body: "Business、Press、Recruitment、Generalのいずれからも、指定のMicrosoft Formsを利用できます。下層ページでは送信前に必要な情報を整理しています。" },
+    { label: "ROUTING", title: "目的に近い窓口を選ぶ", body: "協業はBusiness、取材はPress、採用・協力はRecruitment、その他はGeneralを選んでください。判断が難しい場合はGeneralを利用できます。" },
+    { label: "RESPONSE", title: "受付時間と返信時間は非公開", body: "フォームは問い合わせ受付の入口であり、即時対応や返信を保証するものではありません。返信に必要な情報だけを記載してください。" },
+  ],
+};
+
+function expansionFor(location: string, page: PageData): DetailCard[] {
+  return routeExpansion[location] ?? sectionExpansion[page.section] ?? [
+    { label: "CURRENT STATE", title: "このページの公開状況", body: `${labelFor(page.status)}として、公開できる情報と未確定の情報を分けて掲載しています。` },
+    { label: "HOW TO READ", title: "事実・準備中・将来計画を区別", body: "記載内容は公開時点の情報です。提供中と表示されていない機能やサービスを、利用可能だと判断しないでください。" },
+    { label: "NEXT UPDATE", title: "確定した内容から更新", body: "仕様、提供条件、更新履歴などが確認できたものから、このページと関連ページへ追加します。" },
+  ];
+}
+
 const topLinks = [
   ["ABOUT", "/about"], ["BUSINESS", "/business"], ["PRODUCTS", "/products"], ["TECH", "/technology"], ["RESEARCH", "/research"], ["QA", "/qa-security"], ["DOWNLOADS", "/downloads"],
 ];
@@ -270,6 +371,7 @@ export default function CorporatePage() {
   const location = rawLocation.replace(/\/+$/, "") || "/";
   const [menuOpen, setMenuOpen] = useState(false);
   const page = pages[location] ?? pages["/about"];
+  const details = expansionFor(location, page);
   const isContactPage = location === "/contact" || location.startsWith("/contact/");
   const isInquiryCtaPage = isContactPage || ["/privacy", "/qa-security", "/security/reporting"].includes(location);
 
@@ -277,7 +379,7 @@ export default function CorporatePage() {
     <div className="min-h-screen bg-[#f6f3ec] text-[#121416] selection:bg-[#1748e8] selection:text-white">
       <header className="corporate-header sticky top-0 z-50 border-b border-[#121416]/12 bg-[#f6f3ec]/95 backdrop-blur-md">
         <div className="mx-auto flex h-[72px] max-w-[1520px] items-center justify-between px-5 sm:px-8 lg:px-10">
-          <a href="/" className="flex items-center gap-3" aria-label="SQAHIA Digitalホームへ"><img src="/manus-storage/sqahia-logo-official_8e289d78.png" alt="" className="official-logo h-10 w-10 object-contain" /><span className="brand-lockup font-display text-[14px] font-bold tracking-[-0.05em]">SQAHIA <span className="font-mono text-[8px] font-medium tracking-[0.18em] text-[#121416]/50">DIGITAL</span></span></a>
+          <a href="/" className="flex items-center gap-3" aria-label="SQAHIA Digitalホームへ"><img src="/manus-storage/sqahia-logo-official_8e289d78_b4e73e2c.png" alt="" className="official-logo h-10 w-10 object-contain" /><span className="brand-lockup font-display text-[14px] font-bold tracking-[-0.05em]">SQAHIA <span className="font-mono text-[8px] font-medium tracking-[0.18em] text-[#121416]/50">DIGITAL</span></span></a>
           <nav className="hidden items-center gap-4 xl:gap-5 lg:flex" aria-label="グローバルナビゲーション">{topLinks.map(([label, href]) => <a key={label} href={href} className="corporate-nav-link">{label}</a>)}<a href="/contact" className="corporate-contact-link">CONTACT <ArrowUpRight size={12} /></a></nav>
           <button type="button" onClick={() => setMenuOpen((open) => !open)} className="grid h-10 w-10 place-items-center border border-[#121416]/15 lg:hidden" aria-label={menuOpen ? "メニューを閉じる" : "メニューを開く"}>{menuOpen ? <X size={19} /> : <Menu size={19} />}</button>
         </div>
@@ -302,6 +404,16 @@ export default function CorporatePage() {
             <div className="mt-5 grid gap-8 border-t-2 border-[#121416] pt-7 md:grid-cols-[minmax(0,1fr)_230px]"><div><p className="max-w-2xl text-[16px] leading-9 text-[#121416]/78">{page.body}</p>{location === "/contact/recruitment" && <a href="/careers" className="mt-7 inline-flex items-center gap-3 border-b border-[#1748e8] pb-2 font-mono text-[10px] tracking-[0.1em] text-[#1748e8]">CAREERSの採用情報を見る <ArrowUpRight size={15} /></a>}{isInquiryCtaPage && <a href={contactFormUrl} target="_blank" rel="noreferrer" className="mt-7 inline-flex items-center gap-3 bg-[#1748e8] px-5 py-4 font-mono text-[10px] tracking-[0.1em] text-white transition-transform hover:-translate-y-0.5">お問い合わせフォームを開く <ArrowUpRight size={15} /></a>}</div><div className="border-l border-[#121416]/18 pl-5"><p className="font-mono text-[9px] tracking-[0.1em] text-[#121416]/45">CONTENT STATUS</p><p className="mt-3 font-display text-xl font-semibold leading-tight tracking-[-0.04em]">{statusDescription(page.status)}</p></div></div>
 
             <div className="mt-16 grid border border-[#121416]/15 md:grid-cols-3">{page.principles.map((principle, index) => <div key={principle.label} className="min-h-[190px] border-b border-[#121416]/15 p-5 last:border-b-0 md:border-b-0 md:border-r md:last:border-r-0"><span className="font-mono text-[10px] text-[#1748e8]">0{index + 1}</span><p className="mt-9 font-mono text-[9px] tracking-[0.11em] text-[#121416]/45">{principle.label}</p><p className="mt-3 font-display text-xl font-semibold leading-[1.15] tracking-[-0.04em]">{principle.text}</p></div>)}</div>
+
+            <section className="mt-20" aria-labelledby="detail-brief-title">
+              <div className="flex items-end justify-between border-b border-[#121416]/20 pb-4">
+                <div><p className="font-mono text-[10px] tracking-[0.11em] text-[#1748e8]">DETAIL BRIEF / {page.section}</p><h2 id="detail-brief-title" className="mt-2 font-display text-3xl font-semibold tracking-[-0.055em]">このページを、もう少し詳しく。</h2></div>
+                <FileClock size={19} className="text-[#121416]/55" aria-hidden="true" />
+              </div>
+              <div className="mt-8 grid gap-px border border-[#121416]/15 bg-[#121416]/15 md:grid-cols-3">
+                {details.map((detail, index) => <article key={detail.label} className="bg-[#f6f3ec] p-5 sm:p-6"><span className="font-mono text-[10px] text-[#1748e8]">0{index + 1}</span><p className="mt-8 font-mono text-[9px] tracking-[0.11em] text-[#121416]/45">{detail.label}</p><h3 className="mt-3 font-display text-xl font-semibold leading-tight tracking-[-0.04em]">{detail.title}</h3><p className="mt-4 text-[13px] leading-7 text-[#121416]/70">{detail.body}</p></article>)}
+              </div>
+            </section>
 
             <section className="section-artifact" aria-label={`${page.section}の編集図`}><div className="artifact-heading"><p>FIELD NOTE / {page.section}</p><span>{page.code}</span></div><div className="artifact-map">{page.principles.map((principle, index) => <div key={principle.label} className="artifact-node"><span>0{index + 1}</span><div><p>{principle.label}</p><strong>{principle.text}</strong></div></div>)}<i className="artifact-beam" /></div><p className="artifact-caption">{page.section === "ABOUT" ? "楽しさ、技術、観察を結び、次の体験へ。" : page.section === "BUSINESS" ? "体験をつくり、技術を育て、次を探る。" : page.section === "TECHNOLOGY" ? "試し、記録し、次の表現を可能にする。" : "つくる前と、公開した後をつなぐ記録。"}</p></section>
 
@@ -334,7 +446,7 @@ export default function CorporatePage() {
         </section>
       </main>
 
-      <footer className="border-t border-[#121416]/15 bg-[#121416] px-5 py-7 text-white/60 sm:px-8 lg:px-10"><div className="mx-auto flex max-w-[1520px] flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><div className="flex items-center gap-3 text-white"><img src="/manus-storage/sqahia-logo-official_8e289d78.png" alt="" className="official-logo h-9 w-9" /><p className="brand-lockup font-display text-sm font-bold tracking-[-0.05em]">SQAHIA <span className="font-mono text-[8px] font-medium tracking-[0.18em] text-white/55">DIGITAL</span></p></div><p className="mt-3 font-mono text-[9px] tracking-[0.09em]">© {new Date().getFullYear()} SQAHIA DIGITAL</p></div><div className="flex flex-wrap gap-x-5 gap-y-2 font-mono text-[9px] tracking-[0.08em]"><a href="/about">ABOUT</a><a href="/business">BUSINESS</a><a href="/products">PRODUCTS</a><a href="/technology">TECH</a><a href="/research">RESEARCH</a><a href="/qa-security">QA</a><a href="/downloads">DOWNLOADS</a><a href="/support">SUPPORT</a><a href="/privacy">PRIVACY</a><a href="/terms">TERMS</a><a href="/sitemap">MAP</a><a href="/contact">CONTACT</a></div></div></footer>
+      <footer className="border-t border-[#121416]/15 bg-[#121416] px-5 py-7 text-white/60 sm:px-8 lg:px-10"><div className="mx-auto flex max-w-[1520px] flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><div className="flex items-center gap-3 text-white"><img src="/manus-storage/sqahia-logo-official_8e289d78_b4e73e2c.png" alt="" className="official-logo h-9 w-9" /><p className="brand-lockup font-display text-sm font-bold tracking-[-0.05em]">SQAHIA <span className="font-mono text-[8px] font-medium tracking-[0.18em] text-white/55">DIGITAL</span></p></div><p className="mt-3 font-mono text-[9px] tracking-[0.09em]">© {new Date().getFullYear()} SQAHIA DIGITAL</p></div><div className="flex flex-wrap gap-x-5 gap-y-2 font-mono text-[9px] tracking-[0.08em]"><a href="/about">ABOUT</a><a href="/business">BUSINESS</a><a href="/products">PRODUCTS</a><a href="/technology">TECH</a><a href="/research">RESEARCH</a><a href="/qa-security">QA</a><a href="/downloads">DOWNLOADS</a><a href="/support">SUPPORT</a><a href="/privacy">PRIVACY</a><a href="/terms">TERMS</a><a href="/sitemap">MAP</a><a href="/contact">CONTACT</a></div></div></footer>
     </div>
   );
 }

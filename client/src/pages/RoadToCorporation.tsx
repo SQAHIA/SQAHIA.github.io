@@ -31,17 +31,17 @@ const forumNav = [
 const divisions = [
   ["ENT", "Entertainment", "ゲーム、映像、音楽、インタラクティブコンテンツ。市場と直接つながる体験をつくる領域。", "創業時から"],
   ["SFT", "Software", "自社プロダクト、開発ツール、API、技術基盤。体験を成立させる技術そのものをつくる領域。", "創業時から"],
-  ["SPD", "SPDE", "研究開発を通じて検証する、新しい技術・サービスの領域。仕様は段階的に定義します。", "4年目以降"],
+  ["SPD", "SPDE / 中止", "表示と情報発信の問題を受け、プロジェクトを中止しました。関連する4年目以降の計画も取り下げています。", "中止"],
 ];
 
 const growth = [
   ["PHASE 01", "Establish", "1–3年目", "EntertainmentとSoftwareの基盤を確立し、自社コンテンツ・技術資産・収益モデルを育てる。"],
-  ["PHASE 02", "Expansion", "4年目", "既存事業を伸ばしながらSPDEを始動。新規事業、技術研究、外部連携へ展開する。"],
-  ["PHASE 03", "Scale", "5年目以降", "3つの事業領域を複数の収益源として成長させ、特定事業への依存を低減する。"],
+  ["PHASE 02", "Re-evaluate", "計画変更", "SPDEの始動計画を取り下げ、表示ルールと確認手順の整備を優先する。"],
+  ["PHASE 03", "Scale", "5年目以降", "2つの事業領域を複数の収益源として成長させ、特定事業への依存を低減する。"],
 ];
 
 function Mark() {
-  return <img src="/manus-storage/sqahia-logo-official_8e289d78.png" alt="" className="official-logo h-10 w-10 object-contain" />;
+  return <img src="/manus-storage/sqahia-logo-official_8e289d78_b4e73e2c.png" alt="" className="official-logo h-10 w-10 object-contain" />;
 }
 
 export default function RoadToCorporation() {
@@ -113,7 +113,7 @@ export default function RoadToCorporation() {
 
             <section id="roadmap" className="forum-thread" aria-labelledby="thread-03">
               <ThreadMeta code="THREAD 03" title="GROWTH ROADMAP" icon={<FileText size={16} />} />
-              <article className="forum-post"><div className="forum-author"><span className="author-dot bg-[#121416]" /><div><p>ROADMAP NOTE</p><span>LONG-TERM / STAGED</span></div></div><div><h2 id="thread-03" className="post-title">小さく始め、検証を重ねる。</h2><p className="post-copy">すべての事業を同時に大きく始めるのではなく、事業と技術の基盤を先に整えます。SPDEは4年目以降に開始する研究・新規事業領域であり、詳細な仕様は市場調査と技術検証を踏まえて段階的に定めます。</p><ol className="roadmap-list">{growth.map(([phase, title, time, body]) => <li key={phase}><div><span>{phase}</span><time>{time}</time></div><h3>{title}</h3><p>{body}</p></li>)}</ol></div></article>
+              <article className="forum-post"><div className="forum-author"><span className="author-dot bg-[#121416]" /><div><p>ROADMAP NOTE</p><span>LONG-TERM / STAGED</span></div></div><div><h2 id="thread-03" className="post-title">小さく始め、検証を重ねる。</h2><p className="post-copy">すべての事業を同時に大きく始めるのではなく、事業と技術の基盤を先に整えます。SPDEは中止されました。4年目以降に開始する計画も取り下げ、今後は表示ルールと確認手順の整備を優先します。</p><ol className="roadmap-list">{growth.map(([phase, title, time, body]) => <li key={phase}><div><span>{phase}</span><time>{time}</time></div><h3>{title}</h3><p>{body}</p></li>)}</ol></div></article>
             </section>
 
             <section id="disclosure" className="forum-thread border-b-2 border-[#121416]" aria-labelledby="thread-04">

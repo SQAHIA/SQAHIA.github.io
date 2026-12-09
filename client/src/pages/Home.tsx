@@ -79,7 +79,7 @@ export default function Home() {
         <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
           <a href="#top" className="group flex items-center gap-3" aria-label="SQAHIA Digital トップへ">
             <img
-              src="/manus-storage/sqahia-logo-official_8e289d78.png"
+              src="/manus-storage/sqahia-logo-official_8e289d78_b4e73e2c.png"
               alt=""
               className="official-logo h-10 w-10 object-contain transition-transform duration-300 group-hover:scale-105"
             />
@@ -145,7 +145,7 @@ export default function Home() {
               </motion.h1>
               <motion.div variants={fadeUp} className="mt-8 grid max-w-xl gap-6 sm:grid-cols-[1fr_auto] sm:items-end">
                 <p className="max-w-[360px] text-[14px] leading-7 text-[#121416]/74 sm:text-[15px]">
-                  SQAHIA Digitalは、エンターテイメントを主に行いながら、ソフトウェアの開発やSPDEによるデータ収集にも取り組む団体です。
+                  SQAHIA Digitalは、エンターテイメントを主に行いながら、ソフトウェアの開発や研究記録の整備にも取り組む団体です。
                 </p>
                 <a href="#services" className="group inline-flex w-fit items-center gap-3 border-b border-[#121416] pb-2 font-mono text-[11px] font-medium tracking-[0.1em] transition-colors hover:border-[#1748e8] hover:text-[#1748e8]">
                   WHAT WE DO <MoveRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
@@ -249,8 +249,8 @@ export default function Home() {
             <div className="grid gap-10 pt-9 md:grid-cols-2 lg:grid-cols-12">
               <div className="lg:col-span-4"><img src="/manus-storage/sqahia-precision_b5989ea7.jpg" alt="設計のためのノートと道具" className="aspect-[4/3] w-full object-cover" /></div>
               <div className="flex flex-col justify-between lg:col-span-4 lg:col-start-6">
-                <p className="text-[15px] leading-8 text-[#121416]/72">現在は個人事業主として、法人化に向けた作品・技術・事業の基盤を整えています。エンターテイメントを主軸に、ソフトウェアの開発とSPDEのためのデータ収集を積み重ねます。</p>
-                <div className="mt-10 border-l-2 border-[#121416] pl-5"><p className="font-display text-2xl font-semibold tracking-[-0.04em]">未熟だから、試せる。<br />無邪気だから、つくれる。</p><p className="mt-3 font-mono text-[10px] leading-5 tracking-[0.05em] text-[#121416]/55">ENTERTAINMENT × SOFTWARE × SPDE DATA</p></div>
+                <p className="text-[15px] leading-8 text-[#121416]/72">現在は個人事業主として、法人化に向けた作品・技術・事業の基盤を整えています。エンターテイメントを主軸に、ソフトウェアの開発と研究記録の整備を進めます。</p>
+                <div className="mt-10 border-l-2 border-[#121416] pl-5"><p className="font-display text-2xl font-semibold tracking-[-0.04em]">未熟だから、試せる。<br />無邪気だから、つくれる。</p><p className="mt-3 font-mono text-[10px] leading-5 tracking-[0.05em] text-[#121416]/55">ENTERTAINMENT × SOFTWARE × RESEARCH RECORD</p></div>
               </div>
               <div className="flex items-end justify-end lg:col-span-2"><div className="relative h-11 w-11 border border-[#121416]/55"><div className="absolute left-1/2 top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#121416]" /><span className="absolute left-0 top-1/2 h-px w-full bg-[#121416]" /></div></div>
             </div>
