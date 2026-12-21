@@ -91,6 +91,7 @@ const qaChildren: Child[] = [
 const projectChildren: Child[] = [
   { title: "Project：TBL Forum", href: "/forum/tbl", status: "CURRENT", description: "多目的ストーリーメーカーの公開記録。" },
   { title: "Project：LanguageHaven", href: "/projects/languagehaven", status: "CURRENT", description: "HeraixOS_Kubを軸にした公開プロジェクト。" },
+  { title: "S-AIR", href: "/s-air", status: "CURRENT", description: "インターネットラジオの公開テストフィード。" },
   { title: "Garage制度", href: "/garage", status: "FUTURE PLAN", description: "第三者のアイデアを小さく試し、作品へ育てる参加制度。" },
   { title: "Research", href: "/research", status: "PREPARING", description: "製品につながる研究開発の記録。" },
 ];
@@ -101,7 +102,7 @@ const sitemapChildren: Child[] = [
   { title: "Technology & Developers", href: "/technology", status: "PREPARING", description: "API、Runtime、Platform、Engineering。" },
   { title: "Research & QA", href: "/research", status: "PREPARING", description: "研究、品質、セキュリティの記録。" },
   { title: "Downloads & Support", href: "/downloads", status: "PREPARING", description: "配布、リリース、サポートの入口。" },
-  { title: "Projects & Forums", href: "/projects", status: "CURRENT", description: "TBL、LanguageHaven、投資家向けフォーラム。" },
+  { title: "Projects & Forums", href: "/projects", status: "CURRENT", description: "TBL、LanguageHaven、S-AIR、投資家向けフォーラム。" },
   { title: "Policies", href: "/privacy", status: "PREPARING", description: "プライバシー、利用方針、アクセシビリティ。" },
   { title: "Contact", href: "/contact", status: "CURRENT", description: "公式の問い合わせフォーム。" },
 ];
@@ -446,7 +447,7 @@ export default function CorporatePage() {
         </section>
       </main>
 
-      <footer className="border-t border-[#121416]/15 bg-[#121416] px-5 py-7 text-white/60 sm:px-8 lg:px-10"><div className="mx-auto flex max-w-[1520px] flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><div className="flex items-center gap-3 text-white"><img src="/manus-storage/sqahia-logo-official_8e289d78_b4e73e2c.png" alt="" className="official-logo h-9 w-9" /><p className="brand-lockup font-display text-sm font-bold tracking-[-0.05em]">SQAHIA <span className="font-mono text-[8px] font-medium tracking-[0.18em] text-white/55">DIGITAL</span></p></div><p className="mt-3 font-mono text-[9px] tracking-[0.09em]">© {new Date().getFullYear()} SQAHIA DIGITAL</p></div><div className="flex flex-wrap gap-x-5 gap-y-2 font-mono text-[9px] tracking-[0.08em]"><a href="/about">ABOUT</a><a href="/business">BUSINESS</a><a href="/products">PRODUCTS</a><a href="/technology">TECH</a><a href="/research">RESEARCH</a><a href="/qa-security">QA</a><a href="/downloads">DOWNLOADS</a><a href="/support">SUPPORT</a><a href="/privacy">PRIVACY</a><a href="/terms">TERMS</a><a href="/sitemap">MAP</a><a href="/contact">CONTACT</a></div></div></footer>
+      <footer className="border-t border-[#121416]/15 bg-[#121416] px-5 py-7 text-white/60 sm:px-8 lg:px-10"><div className="mx-auto flex max-w-[1520px] flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><div className="flex items-center gap-3 text-white"><img src="/manus-storage/sqahia-logo-official_8e289d78_b4e73e2c.png" alt="" className="official-logo h-9 w-9" /><p className="brand-lockup font-display text-sm font-bold tracking-[-0.05em]">SQAHIA <span className="font-mono text-[8px] font-medium tracking-[0.18em] text-white/55">DIGITAL</span></p></div><p className="mt-3 font-mono text-[9px] tracking-[0.09em]">© {new Date().getFullYear()} SQAHIA DIGITAL</p></div><div className="flex flex-wrap gap-x-5 gap-y-2 font-mono text-[9px] tracking-[0.08em]"><a href="/about">ABOUT</a><a href="/business">BUSINESS</a><a href="/products">PRODUCTS</a><a href="/technology">TECH</a><a href="/research">RESEARCH</a><a href="/s-air">S-AIR</a><a href="/qa-security">QA</a><a href="/downloads">DOWNLOADS</a><a href="/support">SUPPORT</a><a href="/privacy">PRIVACY</a><a href="/terms">TERMS</a><a href="/sitemap">MAP</a><a href="/contact">CONTACT</a></div></div></footer>
     </div>
   );
 }

@@ -9,6 +9,7 @@ import { ThemeProvider } from "./contexts/ThemeContext";
 import CorporatePage from "./pages/CorporatePage";
 import Home from "./pages/Home";
 import RoadToCorporation from "./pages/RoadToCorporation";
+import SAirPage from "./pages/SAirPage";
 import TBLForum from "./pages/TBLForum";
 
 function Router() {
@@ -18,6 +19,7 @@ function Router() {
       <Route path="/forum/tbl" component={TBLForum} />
       <Route path="/forum" component={RoadToCorporation} />
       <Route path="/road-to-incorporation" component={RoadToCorporation} />
+      <Route path="/s-air" component={SAirPage} />
       <Route path="/about" component={CorporatePage} />
       <Route path="/business" component={CorporatePage} />
       <Route path="/products" component={CorporatePage} />

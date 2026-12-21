@@ -260,9 +260,24 @@
   background: linear-gradient(90deg, #1748e8, #1fcfda);
   transform: skewX(-35deg);
 }
+
+/* S-AIR listening room — a restrained broadcast signal within the same editorial system. */
+.radio-hero { background: #f6f3ec; }
+.radio-hero-grid { background-image: linear-gradient(to right, transparent 0, transparent calc(100% - 1px), rgb(18 20 22 / 0.07) calc(100% - 1px)), linear-gradient(to bottom, transparent 0, transparent calc(100% - 1px), rgb(18 20 22 / 0.05) calc(100% - 1px)); background-size: 112px 112px; mask-image: linear-gradient(to bottom, black, transparent 88%); }
+.radio-signal span, .radio-signal i, .radio-signal b { position: absolute; display: block; }
+.radio-signal span { inset: 8%; border: 1px solid rgb(18 20 22 / 0.2); transform: rotate(45deg); }
+.radio-signal i { inset: 29%; border: 1px solid rgb(23 48 189 / 0.5); border-radius: 999px; }
+.radio-signal b { left: 0; right: 0; top: 50%; height: 1px; background: linear-gradient(90deg, transparent, #1730bd, #22d7dc, transparent); transform: rotate(-32deg); }
+.radio-player { box-shadow: 16px 16px 0 rgb(23 72 232 / 0.1); }
+.radio-status-dot { display: inline-block; width: 0.55rem; height: 0.55rem; border: 1px solid rgb(255 255 255 / 0.5); border-radius: 999px; }
+.radio-status-live { border-color: #22d7dc; background: #22d7dc; box-shadow: 0 0 0 5px rgb(34 215 220 / 0.12); }
+.radio-playing-icon { animation: radio-pulse 1.6s ease-in-out infinite; }
+.radio-mark { transform: rotate(-10deg); }
+@keyframes radio-pulse { 0%, 100% { opacity: 0.62; transform: scale(0.94); } 50% { opacity: 1; transform: scale(1.04); } }
 @media (max-width: 640px) {
   .project-highlight-top { flex-direction: column; gap: 0.9rem; }
   .project-highlight { padding: 1.1rem; }
+  .radio-player { box-shadow: 8px 8px 0 rgb(23 72 232 / 0.1); }
 }
 
 /* TBL story-maker system — a quiet character map and remixable narrative structure. */
