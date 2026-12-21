@@ -3,12 +3,12 @@
  * The player is intentionally transparent about its current public test feed.
  */
 import { ArrowLeft, ArrowUpRight, Menu, Radio, Signal, X } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 const streamUrl = "https://ice1.somafm.com/groovesalad-128-mp3";
 const streamSourceUrl = "https://somafm.com/groovesalad/";
 
-type PlaybackStatus = "READY" | "BUFFERING" | "ON AIR" | "PAUSED" | "ERROR";
+type PlaybackStatus = "NOT CONNECTED" | "READY" | "BUFFERING" | "ON AIR" | "PAUSED" | "ERROR";
 
 const topLinks = [
   ["ABOUT", "/about"],
@@ -22,9 +22,25 @@ const topLinks = [
 
 export default function SAirPage() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [status, setStatus] = useState<PlaybackStatus>("READY");
+  const [status, setStatus] = useState<PlaybackStatus>("NOT CONNECTED");
+  const [isActivated, setIsActivated] = useState(false);
+  const audioRef = useRef<HTMLAudioElement>(null);
 
   const statusLabel = status === "ON AIR" ? "ON AIR" : status === "BUFFERING" ? "BUFFERING" : status === "ERROR" ? "UNAVAILABLE" : status;
+
+  const connectAndPlay = async () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    setIsActivated(true);
+    setStatus("BUFFERING");
+    audio.src = streamUrl;
+    audio.load();
+    try {
+      await audio.play();
+    } catch {
+      setStatus("READY");
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[#f6f3ec] text-[#121416] selection:bg-[#1748e8] selection:text-white">
@@ -64,13 +80,13 @@ export default function SAirPage() {
             <div className="mt-5 grid gap-8 border-t-2 border-[#121416] pt-7 md:grid-cols-[minmax(0,1fr)_230px]">
               <div>
                 <div className="radio-player border border-[#121416]/20 bg-[#121416] p-5 text-[#f6f3ec] sm:p-7">
-                  <div className="flex items-start justify-between gap-5 border-b border-white/15 pb-5"><div><p className="font-mono text-[10px] tracking-[0.13em] text-[#87a0ff]">NOW CONNECTING / S-AIR</p><h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.055em] sm:text-4xl">Groove Salad / Public Feed</h2></div><Signal size={23} className={status === "ON AIR" ? "radio-playing-icon text-[#22d7dc]" : "text-white/55"} aria-hidden="true" /></div>
-                  <div className="mt-6 grid gap-6 md:grid-cols-[1fr_auto] md:items-end"><div><p className="max-w-xl text-[13px] leading-7 text-white/68">SomaFMの公開オープンプロトコルストリームへ接続しています。音声はSomaFMから配信されるもので、S-AIR独自の番組編成ではありません。</p><div className="mt-5 flex items-center gap-2 font-mono text-[10px] tracking-[0.1em] text-white/55"><span className={`radio-status-dot ${status === "ON AIR" ? "radio-status-live" : ""}`} />{statusLabel}</div></div><Radio size={62} strokeWidth={1} className="radio-mark text-[#22d7dc]/75" aria-hidden="true" /></div>
-                  <audio className="mt-7 w-full accent-[#22d7dc]" controls preload="none" aria-label="S-AIR 公開テストフィード" onLoadStart={() => setStatus("BUFFERING")} onCanPlay={() => setStatus("READY")} onWaiting={() => setStatus("BUFFERING")} onPlaying={() => setStatus("ON AIR")} onPause={() => setStatus("PAUSED")} onError={() => setStatus("ERROR")}>
-                    <source src={streamUrl} type="audio/mpeg" />
+                  <div className="flex items-start justify-between gap-5 border-b border-white/15 pb-5"><div><p className="font-mono text-[10px] tracking-[0.13em] text-[#87a0ff]">{isActivated ? "CONNECTED / S-AIR" : "WAITING FOR USER / S-AIR"}</p><h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.055em] sm:text-4xl">Groove Salad / Public Feed</h2></div><Signal size={23} className={status === "ON AIR" ? "radio-playing-icon text-[#22d7dc]" : "text-white/55"} aria-hidden="true" /></div>
+                  <div className="mt-6 grid gap-6 md:grid-cols-[1fr_auto] md:items-end"><div><p className="max-w-xl text-[13px] leading-7 text-white/68">ページを開いただけでは接続しません。下のボタンを押したときだけ、SomaFMの公開ストリームURLを設定して再生を開始します。音声はSomaFMから配信されるもので、S-AIR独自の番組編成ではありません。</p><div className="mt-5 flex items-center gap-2 font-mono text-[10px] tracking-[0.1em] text-white/55"><span className={`radio-status-dot ${status === "ON AIR" ? "radio-status-live" : ""}`} />{statusLabel}</div></div><Radio size={62} strokeWidth={1} className="radio-mark text-[#22d7dc]/75" aria-hidden="true" /></div>
+                  {!isActivated && <button type="button" onClick={connectAndPlay} className="mt-7 inline-flex items-center gap-3 border border-[#22d7dc] px-5 py-3 font-mono text-[10px] tracking-[0.1em] text-[#22d7dc] transition-colors hover:bg-[#22d7dc] hover:text-[#121416]">接続して再生 <Signal size={15} /></button>}
+                  <audio ref={audioRef} className={`${isActivated ? "mt-7 block" : "hidden"} w-full accent-[#22d7dc]`} controls preload="none" aria-label="S-AIR 公開テストフィード" onLoadStart={() => setStatus("BUFFERING")} onCanPlay={() => setStatus("READY")} onWaiting={() => setStatus("BUFFERING")} onPlaying={() => setStatus("ON AIR")} onPause={() => setStatus("PAUSED")} onError={() => setStatus("ERROR")}>
                     お使いのブラウザは音声再生に対応していません。<a href={streamUrl}>ストリームを開く</a>
                   </audio>
-                  <p className="mt-4 text-[11px] leading-6 text-white/48">再生にはユーザー操作が必要です。音量・停止はプレイヤーの標準コントロールから操作できます。</p>
+                  <p className="mt-4 text-[11px] leading-6 text-white/48">音声URLは「接続して再生」を押すまで設定されません。接続後はプレイヤーの標準コントロールから音量・停止を操作できます。</p>
                 </div>
                 <a href={streamSourceUrl} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-3 border-b border-[#1748e8] pb-2 font-mono text-[10px] tracking-[0.1em] text-[#1748e8]">配信元の公式情報を見る <ArrowUpRight size={15} /></a>
               </div>

@@ -24,9 +24,11 @@ describe("product enterprise page tree", () => {
     expect(appSource).toContain('path="/s-air" component={SAirPage}');
     expect(corporateSource + homeSource).toContain('href: "/s-air"');
     const sAirSource = readFileSync(resolve(projectRoot, "client/src/pages/SAirPage.tsx"), "utf8");
-    ["<audio", "https://ice1.somafm.com/groovesalad-128-mp3", "公開テストフィード", "SomaFM"].forEach((term) => {
+    ["<audio", "https://ice1.somafm.com/groovesalad-128-mp3", "公開テストフィード", "SomaFM", "NOT CONNECTED", "ページを開いただけでは接続しません", "接続して再生"].forEach((term) => {
       expect(sAirSource).toContain(term);
     });
+    expect(sAirSource).toContain('useState<PlaybackStatus>("NOT CONNECTED")');
+    expect(sAirSource).toContain('audio.src = streamUrl');
   });
 
   it("keeps the core products and public-status language in the site", () => {
