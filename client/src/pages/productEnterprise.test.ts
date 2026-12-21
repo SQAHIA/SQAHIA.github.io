@@ -20,6 +20,15 @@ describe("product enterprise page tree", () => {
     });
   });
 
+  it("registers a playable S-AIR route and a verified public stream source", () => {
+    expect(appSource).toContain('path="/s-air" component={SAirPage}');
+    expect(corporateSource + homeSource).toContain('href: "/s-air"');
+    const sAirSource = readFileSync(resolve(projectRoot, "client/src/pages/SAirPage.tsx"), "utf8");
+    ["<audio", "https://ice1.somafm.com/groovesalad-128-mp3", "公開テストフィード", "SomaFM"].forEach((term) => {
+      expect(sAirSource).toContain(term);
+    });
+  });
+
   it("keeps the core products and public-status language in the site", () => {
     ["HeraixOS", "Heraix IGRAC", "Heraklion", "公開準備中", "現在、公開可能なダウンロードはありません"].forEach((term) => {
       expect(corporateSource).toContain(term);

@@ -41,7 +41,7 @@ jobs:
             technology technology/heraix-api technology/runtime technology/platform technology/engineering technology-map
             research research/heraklion qa-security qa-security/qa-reports qa-security/security qa-security/advisories security/reporting
             downloads privacy terms support releases developers press accessibility sitemap
-            forum forum/tbl forum/tbl/guidelines forum/tbl/characters road-to-incorporation projects garage
+            forum forum/tbl forum/tbl/guidelines forum/tbl/characters road-to-incorporation projects garage s-air
             news news/archive news/archive-setup news/spde-cancellation careers careers/faq contact contact/business contact/press contact/recruitment contact/general
           )
           for route in "${routes[@]}"; do
