@@ -136,14 +136,14 @@ export default function Home() {
         )}
       </header>
 
-      <main id="top">
+      <main id="top" className="pt-[72px]">
         <section className={`border-b border-[#121416]/15 ${sAirOnAir ? "bg-[#071525] text-white" : "bg-[#e9e4d9] text-[#121416]"}`} aria-live="polite">
           <div className="mx-auto flex max-w-[1440px] flex-col gap-4 px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12">
             <div className="flex items-center gap-3"><span className={`h-2.5 w-2.5 rounded-full ${sAirOnAir ? "animate-pulse bg-[#22d7dc]" : "bg-[#121416]/35"}`} /><span className="font-mono text-[10px] tracking-[.14em]">{sAirOnAir ? "S-AIR放送中！" : "S-AIR / 放送待機中"}</span>{sAirOnAir && <strong className="font-display text-base tracking-[-.03em]">{sAirTitle}</strong>}</div>
             <a href="/s-air" className={`font-mono text-[10px] tracking-[.1em] underline underline-offset-4 ${sAirOnAir ? "text-[#22d7dc]" : "text-[#1748e8]"}`}>{sAirOnAir ? "聴きにいく ↗" : "S-AIRを見る ↗"}</a>
           </div>
         </section>
-        <section className="home-hero relative min-h-[760px] overflow-hidden pt-[72px] lg:min-h-[800px]">
+        <section className="home-hero relative min-h-[760px] overflow-hidden lg:min-h-[800px]">
           <div className="absolute inset-0 bg-[url('/manus-storage/sqahia-hero_f993646d.jpg')] bg-cover bg-[center_right]" />
           <div className="absolute inset-0 bg-gradient-to-r from-[#f6f3ec] via-[#f6f3ec]/92 to-[#f6f3ec]/10" />
           <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[#f6f3ec] to-transparent" />
