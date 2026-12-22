@@ -6,14 +6,29 @@ import { apiFetch } from "@/lib/api";
 const topLinks = [["ABOUT", "/about"], ["BUSINESS", "/business"], ["PRODUCTS", "/products"], ["TECH", "/technology"], ["RESEARCH", "/research"], ["QA", "/qa-security"], ["DOWNLOADS", "/downloads"]];
 type Broadcast = { status: "off_air" | "on_air"; episodeId: number | null; startedAt: string | null; startedAtUnixMs: number | null; serverUnixMs: number; listeners: number; episode: PodcastEpisode | null };
 
+function clientId() {
+  const key = "sqahia-podcast-client";
+  const current = localStorage.getItem(key);
+  if (current) return current;
+  const value = `${crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random()}`}`.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 72).padEnd(12, "0");
+  localStorage.setItem(key, value);
+  return value;
+}
+
 export default function SAirPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [broadcast, setBroadcast] = useState<Broadcast | null>(null);
   const [clockOffsetMs, setClockOffsetMs] = useState(0);
   useEffect(() => {
     let active = true;
-    const refresh = () => { const sent = Date.now(); apiFetch("/api/podcast/broadcast").then(r => r.ok ? r.json() : null).then(value => { if (!active || !value) return; setBroadcast(value); if (Number.isFinite(value.serverUnixMs)) setClockOffsetMs(value.serverUnixMs - Math.round((sent + Date.now()) / 2)); }).catch(() => undefined); };
-    refresh(); const timer = window.setInterval(refresh, 4000); return () => { active = false; window.clearInterval(timer); };
+    const id = clientId();
+    const apply = (value: Broadcast | null, receivedAt: number) => { if (!active || !value) return; setBroadcast(value); if (Number.isFinite(value.serverUnixMs)) setClockOffsetMs(value.serverUnixMs - receivedAt); };
+    const refresh = () => { const sent = Date.now(); apiFetch("/api/podcast/broadcast").then(r => r.ok ? r.json() : null).then(value => apply(value, Math.round((sent + Date.now()) / 2))).catch(() => undefined); };
+    const presence = () => { const sent = Date.now(); return apiFetch("/api/podcast/presence", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clientId: id }) }).then(r => r.ok ? r.json() : null).then(value => apply(value, Math.round((sent + Date.now()) / 2))).catch(() => undefined); };
+    refresh(); presence();
+    const timer = window.setInterval(refresh, 4000);
+    const heartbeat = window.setInterval(presence, 10000);
+    return () => { active = false; window.clearInterval(timer); window.clearInterval(heartbeat); };
   }, []);
   const live = broadcast?.status === "on_air" ? broadcast.episode : null;
   return <div className="min-h-screen bg-[#070d18] text-white selection:bg-[#22d7dc] selection:text-[#07101c]">
