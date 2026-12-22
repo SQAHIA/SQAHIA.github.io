@@ -35,7 +35,7 @@ export function registerPodcastCors(app: Express) {
 }
 
 export function registerManagedStorageProxy(app: Express) {
-  app.get("/manus-storage/*", async (req, res) => {
+  app.get(["/manus-storage/*", "/api/podcast/media/file/*"], async (req, res) => {
     const params = req.params as unknown as Record<string, string>;
     const key = String(params["0"] || "").replace(/^\/+/, "");
     const base = (process.env.BUILT_IN_FORGE_API_URL || process.env.MANUS_API_URL || "").replace(/\/+$/, "");

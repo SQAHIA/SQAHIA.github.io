@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play, RotateCcw, RotateCw, Radio } from "lucide-react";
-import { apiFetch, apiUrl } from "@/lib/api";
+import { apiFetch, mediaUrl } from "@/lib/api";
 
 export type PodcastEpisode = {
   id: number; title: string; description: string; episodeNumber: number | null; publishAt: string | null; playCount: number; status: string; showName?: string;
@@ -92,7 +92,7 @@ export default function PodcastPlayer({ episode, compact = false, onAir = false,
     } else audio.pause();
   };
   const seek = (delta: number) => { if (audioRef.current && !onAir) audioRef.current.currentTime = Math.max(0, Math.min(duration || Infinity, audioRef.current.currentTime + delta)); };
-  const source = apiUrl(episode.media?.stableUrl || "");
+  const source = mediaUrl(episode.media?.stableUrl || "");
 
   return <div className={`podcast-player ${compact ? "podcast-player-compact" : ""}`}>
     <audio ref={audioRef} src={source} crossOrigin="anonymous" preload="metadata" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => { setPlaying(false); if (animationRef.current) cancelAnimationFrame(animationRef.current); }} onLoadedMetadata={(event) => { setDuration(event.currentTarget.duration); syncToLive(); }} onTimeUpdate={(event) => setCurrent(event.currentTarget.currentTime)} />

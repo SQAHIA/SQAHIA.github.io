@@ -8,6 +8,12 @@ export function apiUrl(path: string) {
   return `${API_BASE_URL}${normalizedPath}`;
 }
 
+export function mediaUrl(path: string) {
+  const normalizedPath = path.startsWith("/") ? path : `/${path}`;
+  const storagePrefix = "/manus-storage/";
+  return apiUrl(normalizedPath.startsWith(storagePrefix) ? `/api/podcast/media/file/${normalizedPath.slice(storagePrefix.length)}` : normalizedPath);
+}
+
 export function apiFetch(path: string, options?: RequestInit) {
   return fetch(apiUrl(path), { ...options, credentials: "include" });
 }
