@@ -32,9 +32,10 @@ async function storagePresign(storageKey: string) {
   url.searchParams.set("path", storageKey);
   const response = await fetch(url, { headers: { Authorization: `Bearer ${apiKey}` } });
   if (!response.ok) throw new Error(`Storage presign failed (${response.status})`);
-  const result = await response.json() as { uploadUrl?: string };
-  if (!result.uploadUrl) throw new Error("Storage presign did not return uploadUrl");
-  return result.uploadUrl;
+  const result = await response.json() as { uploadUrl?: string; url?: string };
+  const uploadUrl = result.uploadUrl || result.url;
+  if (!uploadUrl) throw new Error("Storage presign did not return an upload URL");
+  return uploadUrl;
 }
 
 export function registerPodcastApi(app: Express) {
