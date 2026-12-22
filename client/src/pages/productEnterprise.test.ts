@@ -20,15 +20,17 @@ describe("product enterprise page tree", () => {
     });
   });
 
-  it("registers a playable S-AIR route and a verified public stream source", () => {
+  it("registers an AI-centered S-AIR route connected to the podcast broadcast API", () => {
     expect(appSource).toContain('path="/s-air" component={SAirPage}');
     expect(corporateSource + homeSource).toContain('href: "/s-air"');
     const sAirSource = readFileSync(resolve(projectRoot, "client/src/pages/SAirPage.tsx"), "utf8");
-    ["<audio", "https://ice1.somafm.com/groovesalad-128-mp3", "公開テストフィード", "SomaFM", "NOT CONNECTED", "ページを開いただけでは接続しません", "接続して再生"].forEach((term) => {
+    const playerSource = readFileSync(resolve(projectRoot, "client/src/components/PodcastPlayer.tsx"), "utf8");
+    ["PodcastPlayer", "/api/podcast/broadcast", "AI中心の放送基盤", "S-AIR放送中！"].forEach((term) => {
       expect(sAirSource).toContain(term);
     });
-    expect(sAirSource).toContain('useState<PlaybackStatus>("NOT CONNECTED")');
-    expect(sAirSource).toContain('audio.src = streamUrl');
+    ["オンエア音声スペクトログラム", "liveStartUnixMs", "clockOffsetMs"].forEach((term) => expect(playerSource).toContain(term));
+    expect(sAirSource).not.toContain("SomaFM");
+    expect(sAirSource).not.toContain("Groove Salad");
   });
 
   it("keeps the core products and public-status language in the site", () => {

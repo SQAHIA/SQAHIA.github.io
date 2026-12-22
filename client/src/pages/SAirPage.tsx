@@ -1,114 +1,28 @@
-/**
- * S-AIR / Listening Room
- * The player is intentionally transparent about its current public test feed.
- */
-import { ArrowLeft, ArrowUpRight, Menu, Radio, Signal, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { ArrowLeft, ArrowUpRight, BrainCircuit, Menu, Radio, Signal, Users, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import PodcastPlayer, { type PodcastEpisode } from "@/components/PodcastPlayer";
 
-const streamUrl = "https://ice1.somafm.com/groovesalad-128-mp3";
-const streamSourceUrl = "https://somafm.com/groovesalad/";
-
-type PlaybackStatus = "NOT CONNECTED" | "READY" | "BUFFERING" | "ON AIR" | "PAUSED" | "ERROR";
-
-const topLinks = [
-  ["ABOUT", "/about"],
-  ["BUSINESS", "/business"],
-  ["PRODUCTS", "/products"],
-  ["TECH", "/technology"],
-  ["RESEARCH", "/research"],
-  ["QA", "/qa-security"],
-  ["DOWNLOADS", "/downloads"],
-];
+const topLinks = [["ABOUT", "/about"], ["BUSINESS", "/business"], ["PRODUCTS", "/products"], ["TECH", "/technology"], ["RESEARCH", "/research"], ["QA", "/qa-security"], ["DOWNLOADS", "/downloads"]];
+type Broadcast = { status: "off_air" | "on_air"; episodeId: number | null; startedAt: string | null; startedAtUnixMs: number | null; serverUnixMs: number; listeners: number; episode: PodcastEpisode | null };
 
 export default function SAirPage() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [status, setStatus] = useState<PlaybackStatus>("NOT CONNECTED");
-  const [isActivated, setIsActivated] = useState(false);
-  const audioRef = useRef<HTMLAudioElement>(null);
-
-  const statusLabel = status === "ON AIR" ? "ON AIR" : status === "BUFFERING" ? "BUFFERING" : status === "ERROR" ? "UNAVAILABLE" : status;
-
-  const connectAndPlay = async () => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    setIsActivated(true);
-    setStatus("BUFFERING");
-    audio.src = streamUrl;
-    audio.load();
-    try {
-      await audio.play();
-    } catch {
-      setStatus("READY");
-    }
-  };
-
-  return (
-    <div className="min-h-screen bg-[#f6f3ec] text-[#121416] selection:bg-[#1748e8] selection:text-white">
-      <header className="corporate-header sticky top-0 z-50 border-b border-[#121416]/12 bg-[#f6f3ec]/95 backdrop-blur-md">
-        <div className="mx-auto flex h-[72px] max-w-[1520px] items-center justify-between px-5 sm:px-8 lg:px-10">
-          <a href="/" className="flex items-center gap-3" aria-label="SQAHIA Digitalホームへ">
-            <img src="/manus-storage/sqahia-logo-official_8e289d78.png" alt="" className="official-logo h-10 w-10 object-contain" />
-            <span className="brand-lockup font-display text-[14px] font-bold tracking-[-0.05em]">SQAHIA <span className="font-mono text-[8px] font-medium tracking-[0.18em] text-[#121416]/50">DIGITAL</span></span>
-          </a>
-          <nav className="hidden items-center gap-4 xl:gap-5 lg:flex" aria-label="グローバルナビゲーション">
-            {topLinks.map(([label, href]) => <a key={label} href={href} className="corporate-nav-link">{label}</a>)}
-            <a href="/contact" className="corporate-contact-link">CONTACT <ArrowUpRight size={12} /></a>
-          </nav>
-          <button type="button" onClick={() => setMenuOpen((open) => !open)} className="grid h-10 w-10 place-items-center border border-[#121416]/15 lg:hidden" aria-label={menuOpen ? "メニューを閉じる" : "メニューを開く"} aria-expanded={menuOpen}>
-            {menuOpen ? <X size={19} /> : <Menu size={19} />}
-          </button>
-        </div>
-        {menuOpen && <nav className="border-t border-[#121416]/12 bg-[#f6f3ec] px-5 pb-6 pt-2 lg:hidden" aria-label="モバイルナビゲーション">{topLinks.map(([label, href], index) => <a key={label} href={href} onClick={() => setMenuOpen(false)} className="flex items-center justify-between border-b border-[#121416]/12 py-3.5 font-mono text-xs"><span><b className="mr-3 text-[#1748e8]">0{index + 1}</b>{label}</span><ArrowUpRight size={15} /></a>)}<a href="/contact" onClick={() => setMenuOpen(false)} className="mt-5 flex items-center justify-between bg-[#1748e8] px-4 py-4 font-mono text-[11px] tracking-[0.1em] text-white">CONTACT <ArrowUpRight size={15} /></a></nav>}
-      </header>
-
-      <main>
-        <section className="radio-hero relative overflow-hidden border-b border-[#121416]/15">
-          <div className="radio-hero-grid absolute inset-0" aria-hidden="true" />
-          <div className="radio-signal absolute right-[8%] top-[19%] hidden h-64 w-64 lg:block" aria-hidden="true"><span /><i /><b /></div>
-          <div className="relative mx-auto grid max-w-[1520px] gap-9 px-5 py-16 sm:px-8 sm:py-24 lg:grid-cols-12 lg:px-10 lg:py-28">
-            <div className="lg:col-span-3"><p className="section-kicker"><span>07</span> S-AIR</p></div>
-            <div className="lg:col-span-8 lg:col-start-5"><p className="font-mono text-[10px] tracking-[0.13em] text-[#121416]/50">SQAHIA DIGITAL / S-AIR / LISTENING ROOM</p><h1 className="mt-5 whitespace-pre-line font-display text-[clamp(3.15rem,7vw,7.8rem)] font-bold leading-[0.86] tracking-[-0.08em]">音を、
-            ひらく。</h1><div className="mt-10 grid gap-6 border-t border-[#121416]/18 pt-5 md:grid-cols-[1fr_auto] md:items-end"><p className="max-w-2xl text-[15px] leading-8 text-[#121416]/75">S-AIRは、SQAHIA Digitalのサイトから音声体験へアクセスするためのインターネットラジオページです。ブラウザの再生ボタンから、現在の公開テストフィードを聴くことができます。</p><span className="status-badge status-current">{statusLabel}</span></div></div>
-          </div>
-          <div className="relative mx-auto max-w-[1520px] border-t border-[#121416]/15 px-5 sm:px-8 lg:px-10"><div className="grid grid-cols-2 divide-x divide-[#121416]/15 sm:grid-cols-4"><RadioStat label="SERVICE" value="S-AIR" /><RadioStat label="MODE" value="PUBLIC TEST FEED" /><RadioStat label="FORMAT" value="MP3 / 128 KBPS" /><RadioStat label="ROUTE" value="/s-air" /></div></div>
-        </section>
-
-        <section className="mx-auto grid max-w-[1520px] lg:grid-cols-12">
-          <aside className="hidden border-r border-[#121416]/15 px-10 py-12 lg:col-span-3 lg:block"><div className="sticky top-[112px]"><p className="font-mono text-[9px] tracking-[0.14em] text-[#121416]/45">SITE TREE</p><a href="/" className="mt-5 flex items-center gap-2 border-y border-[#121416]/15 py-3 font-mono text-[10px] tracking-[0.08em] transition-colors hover:text-[#1748e8]"><ArrowLeft size={13} />HOME</a><a href="/projects" className="mt-7 block border border-[#121416]/15 p-4 transition-colors hover:border-[#1748e8]"><p className="font-mono text-[9px] tracking-[0.1em] text-[#1748e8]">PROJECT RECORD</p><p className="mt-2 font-display text-lg font-semibold tracking-[-0.04em]">S-AIR</p><p className="mt-2 text-[11px] leading-5 text-[#121416]/60">インターネットラジオの試験接続</p></a></div></aside>
-          <div className="px-5 py-14 sm:px-8 sm:py-20 lg:col-span-8 lg:col-start-5 lg:px-0">
-            <p className="font-mono text-[10px] tracking-[0.12em] text-[#1748e8]">S-AIR / LISTEN NOW</p>
-            <div className="mt-5 grid gap-8 border-t-2 border-[#121416] pt-7 md:grid-cols-[minmax(0,1fr)_230px]">
-              <div>
-                <div className="radio-player border border-[#121416]/20 bg-[#121416] p-5 text-[#f6f3ec] sm:p-7">
-                  <div className="flex items-start justify-between gap-5 border-b border-white/15 pb-5"><div><p className="font-mono text-[10px] tracking-[0.13em] text-[#87a0ff]">{isActivated ? "CONNECTED / S-AIR" : "WAITING FOR USER / S-AIR"}</p><h2 className="mt-3 font-display text-3xl font-semibold tracking-[-0.055em] sm:text-4xl">Groove Salad / Public Feed</h2></div><Signal size={23} className={status === "ON AIR" ? "radio-playing-icon text-[#22d7dc]" : "text-white/55"} aria-hidden="true" /></div>
-                  <div className="mt-6 grid gap-6 md:grid-cols-[1fr_auto] md:items-end"><div><p className="max-w-xl text-[13px] leading-7 text-white/68">ページを開いただけでは接続しません。下のボタンを押したときだけ、SomaFMの公開ストリームURLを設定して再生を開始します。音声はSomaFMから配信されるもので、S-AIR独自の番組編成ではありません。</p><div className="mt-5 flex items-center gap-2 font-mono text-[10px] tracking-[0.1em] text-white/55"><span className={`radio-status-dot ${status === "ON AIR" ? "radio-status-live" : ""}`} />{statusLabel}</div></div><Radio size={62} strokeWidth={1} className="radio-mark text-[#22d7dc]/75" aria-hidden="true" /></div>
-                  {!isActivated && <button type="button" onClick={connectAndPlay} className="mt-7 inline-flex items-center gap-3 border border-[#22d7dc] px-5 py-3 font-mono text-[10px] tracking-[0.1em] text-[#22d7dc] transition-colors hover:bg-[#22d7dc] hover:text-[#121416]">接続して再生 <Signal size={15} /></button>}
-                  <audio ref={audioRef} className={`${isActivated ? "mt-7 block" : "hidden"} w-full accent-[#22d7dc]`} controls preload="none" aria-label="S-AIR 公開テストフィード" onLoadStart={() => setStatus("BUFFERING")} onCanPlay={() => setStatus("READY")} onWaiting={() => setStatus("BUFFERING")} onPlaying={() => setStatus("ON AIR")} onPause={() => setStatus("PAUSED")} onError={() => setStatus("ERROR")}>
-                    お使いのブラウザは音声再生に対応していません。<a href={streamUrl}>ストリームを開く</a>
-                  </audio>
-                  <p className="mt-4 text-[11px] leading-6 text-white/48">音声URLは「接続して再生」を押すまで設定されません。接続後はプレイヤーの標準コントロールから音量・停止を操作できます。</p>
-                </div>
-                <a href={streamSourceUrl} target="_blank" rel="noreferrer" className="mt-5 inline-flex items-center gap-3 border-b border-[#1748e8] pb-2 font-mono text-[10px] tracking-[0.1em] text-[#1748e8]">配信元の公式情報を見る <ArrowUpRight size={15} /></a>
-              </div>
-              <div className="border-l border-[#121416]/18 pl-5"><p className="font-mono text-[9px] tracking-[0.1em] text-[#121416]/45">LISTENING STATUS</p><p className="mt-3 font-display text-xl font-semibold leading-tight tracking-[-0.04em]">公開ストリームを、正直に表示する。</p></div>
-            </div>
-
-            <section className="mt-20" aria-labelledby="s-air-brief-title"><div className="flex items-end justify-between border-b border-[#121416]/20 pb-4"><div><p className="font-mono text-[10px] tracking-[0.11em] text-[#1748e8]">S-AIR / TRANSPARENCY</p><h2 id="s-air-brief-title" className="mt-2 font-display text-3xl font-semibold tracking-[-0.055em]">現在の接続について。</h2></div><Radio size={19} className="text-[#121416]/55" aria-hidden="true" /></div><div className="mt-8 grid gap-px border border-[#121416]/15 bg-[#121416]/15 md:grid-cols-3"><InfoCard label="CURRENT FEED" title="SomaFM Groove Salad" body="アンビエント／ダウンテンポ系の公開ストリームを試験接続しています。" /><InfoCard label="OWNERSHIP" title="S-AIR独自配信ではありません" body="現在のページは再生体験の確認用です。SomaFMの配信内容・権利・運営をSQAHIA Digitalが提供するものではありません。" /><InfoCard label="NEXT STEP" title="独自フィードへ差し替え可能" body="S-AIRの配信サーバー、番組編成、権利処理が確定した場合は、公式ストリームURLへ更新します。" /></div></section>
-
-            <aside className="mt-14 border border-[#1748e8]/45 bg-[#1748e8]/[0.04] p-5"><p className="font-mono text-[9px] tracking-[0.1em] text-[#1748e8]">LISTENING NOTE</p><p className="mt-3 text-[13px] leading-7 text-[#121416]/74">公開テストフィードの再生可否は、配信元の稼働状況、ネットワーク、ブラウザの対応に依存します。S-AIR独自の放送開始を告知するものではありません。</p></aside>
-          </div>
-        </section>
-      </main>
-
-      <footer className="border-t border-[#121416]/15 bg-[#121416] px-5 py-7 text-white/60 sm:px-8 lg:px-10"><div className="mx-auto flex max-w-[1520px] flex-col justify-between gap-5 sm:flex-row sm:items-end"><div><div className="flex items-center gap-3 text-white"><img src="/manus-storage/sqahia-logo-official_8e289d78.png" alt="" className="official-logo h-9 w-9" /><p className="brand-lockup font-display text-sm font-bold tracking-[-0.05em]">SQAHIA <span className="font-mono text-[8px] font-medium tracking-[0.18em] text-white/55">DIGITAL</span></p></div><p className="mt-3 font-mono text-[9px] tracking-[0.09em]">© {new Date().getFullYear()} SQAHIA DIGITAL</p></div><div className="flex flex-wrap gap-x-5 gap-y-2 font-mono text-[9px] tracking-[0.08em]"><a href="/about">ABOUT</a><a href="/business">BUSINESS</a><a href="/products">PRODUCTS</a><a href="/technology">TECH</a><a href="/research">RESEARCH</a><a href="/s-air">S-AIR</a><a href="/qa-security">QA</a><a href="/downloads">DOWNLOADS</a><a href="/contact">CONTACT</a></div></div></footer>
-    </div>
-  );
+  const [broadcast, setBroadcast] = useState<Broadcast | null>(null);
+  const [clockOffsetMs, setClockOffsetMs] = useState(0);
+  useEffect(() => {
+    let active = true;
+    const refresh = () => { const sent = Date.now(); fetch("/api/podcast/broadcast").then(r => r.ok ? r.json() : null).then(value => { if (!active || !value) return; setBroadcast(value); if (Number.isFinite(value.serverUnixMs)) setClockOffsetMs(value.serverUnixMs - Math.round((sent + Date.now()) / 2)); }).catch(() => undefined); };
+    refresh(); const timer = window.setInterval(refresh, 4000); return () => { active = false; window.clearInterval(timer); };
+  }, []);
+  const live = broadcast?.status === "on_air" ? broadcast.episode : null;
+  return <div className="min-h-screen bg-[#070d18] text-white selection:bg-[#22d7dc] selection:text-[#07101c]">
+    <header className="sticky top-0 z-50 border-b border-white/10 bg-[#070d18]/92 backdrop-blur-md"><div className="mx-auto flex h-[72px] max-w-[1520px] items-center justify-between px-5 sm:px-8 lg:px-10"><a href="/" className="flex items-center gap-3" aria-label="SQAHIA Digitalホームへ"><img src="/manus-storage/sqahia-logo-official_8e289d78.png" alt="SQAHIA Digital" className="official-logo h-10 w-10 object-contain" /><span className="font-display text-sm font-bold tracking-[-.05em]">SQAHIA <span className="font-mono text-[8px] font-normal tracking-[.18em] text-white/50">DIGITAL</span></span></a><nav className="hidden items-center gap-5 font-mono text-[10px] tracking-[.1em] lg:flex">{topLinks.map(([label, href]) => <a key={label} href={href} className="text-white/65 transition-colors hover:text-[#22d7dc]">{label}</a>)}<a href="/contact" className="bg-[#1748e8] px-4 py-3 text-white">CONTACT <ArrowUpRight className="ml-1 inline" size={12} /></a></nav><button type="button" onClick={() => setMenuOpen(!menuOpen)} className="grid h-10 w-10 place-items-center border border-white/20 lg:hidden" aria-label={menuOpen ? "メニューを閉じる" : "メニューを開く"} aria-expanded={menuOpen}>{menuOpen ? <X size={19} /> : <Menu size={19} />}</button></div>{menuOpen && <nav className="border-t border-white/10 bg-[#070d18] px-5 pb-6 pt-2 lg:hidden">{topLinks.map(([label, href]) => <a key={label} href={href} onClick={() => setMenuOpen(false)} className="flex justify-between border-b border-white/10 py-4 font-mono text-xs">{label}<ArrowUpRight size={15} /></a>)}</nav>}</header>
+    <main>
+      <section className="relative overflow-hidden border-b border-white/10"><div className="absolute inset-0 opacity-30" style={{ backgroundImage: "linear-gradient(rgba(34,215,220,.12) 1px, transparent 1px),linear-gradient(90deg,rgba(34,215,220,.12) 1px, transparent 1px)", backgroundSize: "72px 72px" }} /><div className="relative mx-auto max-w-[1520px] px-5 py-20 sm:px-8 lg:px-10 lg:py-28"><p className="font-mono text-[10px] tracking-[.16em] text-[#22d7dc]">07 / S-AIR / AI BROADCAST NETWORK</p><div className="mt-8 grid gap-10 lg:grid-cols-[1fr_360px] lg:items-end"><div><h1 className="max-w-5xl font-display text-[clamp(3.5rem,9vw,9rem)] font-semibold leading-[.82] tracking-[-.09em]">AIが、<br /><span className="text-[#22d7dc]">音を編成する。</span></h1><p className="mt-10 max-w-2xl text-sm leading-8 text-white/65">S-AIRは、AIを中心に番組・音声・放送進行を設計するSQAHIA Digitalのインターネットラジオ構想です。現在はPodcast CMSのオンエア機能を放送コアとして運用しています。</p></div><div className="border border-[#22d7dc]/35 bg-[#22d7dc]/[.06] p-5"><div className="flex items-center justify-between"><span className="font-mono text-[10px] tracking-[.12em] text-[#22d7dc]">BROADCAST STATUS</span><Radio size={18} className={live ? "text-[#22d7dc]" : "text-white/40"} /></div><strong className="mt-5 block font-display text-3xl tracking-[-.05em]">{live ? "S-AIR放送中！" : "S-AIR待機中"}</strong><p className="mt-3 text-xs leading-6 text-white/55">{live ? `${broadcast?.listeners ?? 0} listeners / 現在のAI音声番組` : "CMSからオンエアを開始すると、ここに放送状態が表示されます。"}</p></div></div></div></section>
+      <section className="mx-auto grid max-w-[1520px] lg:grid-cols-12"><aside className="hidden border-r border-white/10 px-10 py-12 lg:col-span-3 lg:block"><div className="sticky top-[112px]"><p className="font-mono text-[9px] tracking-[.14em] text-white/40">S-AIR SYSTEM</p><a href="/" className="mt-5 flex items-center gap-2 border-y border-white/10 py-3 font-mono text-[10px] text-white/65"><ArrowLeft size={13} /> HOME</a><div className="mt-7 border border-white/10 p-4"><BrainCircuit className="text-[#22d7dc]" size={22} /><p className="mt-5 font-display text-lg font-semibold">AI Broadcast Core</p><p className="mt-2 text-[11px] leading-5 text-white/50">編成・音声・放送状態を一つの運用面で接続。</p></div></div></aside><div className="px-5 py-14 sm:px-8 sm:py-20 lg:col-span-8 lg:col-start-5 lg:px-0"><div className="flex items-end justify-between border-b border-white/15 pb-5"><div><p className="font-mono text-[10px] tracking-[.12em] text-[#22d7dc]">S-AIR / LISTEN NOW</p><h2 className="mt-3 font-display text-4xl font-semibold tracking-[-.06em]">現在の放送</h2></div><span className="font-mono text-[10px] text-white/45">{broadcast?.listeners ?? 0} <Users className="ml-1 inline" size={13} /></span></div>{live ? <div className="mt-8 grid gap-7 border border-white/12 bg-[#101b2b] p-5 sm:p-8"><div className="flex items-start justify-between gap-4"><div><span className="inline-flex items-center gap-2 font-mono text-[10px] text-[#22d7dc]"><Signal size={13} /> ON AIR / AI PROGRAM</span><h3 className="mt-4 font-display text-3xl font-semibold tracking-[-.05em]">{live.title}</h3><p className="mt-3 max-w-2xl text-sm leading-7 text-white/60">{live.description}</p></div><Radio className="text-[#22d7dc]" size={25} /></div><PodcastPlayer episode={live} onAir liveStartAt={broadcast?.startedAt} liveStartUnixMs={broadcast?.startedAtUnixMs} clockOffsetMs={clockOffsetMs} liveLabel="S-AIR / AI ON AIR" /></div> : <div className="mt-8 border border-dashed border-white/20 p-8"><Radio className="text-white/35" size={32} /><h3 className="mt-6 font-display text-2xl font-semibold">放送を待機しています</h3><p className="mt-3 max-w-xl text-sm leading-7 text-white/55">管理者がPodcast CMSから公開済みエピソードをオンエア開始すると、ここで全視聴者へ同じ音源を同期再生できます。</p><a href="/podcast" className="mt-6 inline-flex border-b border-[#22d7dc] pb-2 font-mono text-[10px] tracking-[.1em] text-[#22d7dc]">公開Podcastを見る <ArrowUpRight className="ml-2 inline" size={14} /></a></div>}
+      <section className="mt-20" aria-labelledby="s-air-system-title"><div className="border-b border-white/15 pb-5"><p className="font-mono text-[10px] tracking-[.12em] text-[#22d7dc]">S-AIR / AI MEDIA SYSTEM</p><h2 id="s-air-system-title" className="mt-3 font-display text-3xl font-semibold tracking-[-.05em]">AI中心の放送基盤</h2></div><div className="mt-8 grid gap-px border border-white/10 bg-white/10 md:grid-cols-3"><InfoCard label="01 / CURATION" title="番組を編成する" body="番組情報と公開状態をCMSで管理し、放送するエピソードを選択します。" /><InfoCard label="02 / SYNC" title="同じ時刻へ同期する" body="Unix時間とサーバー時計差を使い、参加者の再生位置を補正します。" /><InfoCard label="03 / SPECTRUM" title="音を可視化する" body="Web Audio APIのスペクトログラムで、オンエア音声の動きを表示します。" /></div></section>
+      <aside className="mt-14 border border-[#22d7dc]/30 bg-[#22d7dc]/[.05] p-5"><p className="font-mono text-[9px] tracking-[.1em] text-[#22d7dc]">OPERATION NOTE</p><p className="mt-3 text-sm leading-7 text-white/65">現在のS-AIRは、AIを中心とした放送体験とPodcast CMSの同期配信を接続する開発中の基盤です。AI音声の自動生成・完全自動編成・24時間ライブリレーは、別途実装・検証が必要です。</p></aside></div></section>
+    </main><footer className="border-t border-white/10 px-5 py-7 text-white/45 sm:px-8 lg:px-10"><div className="mx-auto flex max-w-[1520px] justify-between gap-5 font-mono text-[9px] tracking-[.1em]"><span>© {new Date().getFullYear()} SQAHIA DIGITAL / S-AIR</span><a href="/">OFFICIAL SITE ↗</a></div></footer>
+  </div>;
 }
-
-function RadioStat({ label, value }: { label: string; value: string }) {
-  return <div className="min-h-[77px] px-3 py-4 first:pl-0 sm:px-5"><p className="font-mono text-[8px] tracking-[0.1em] text-[#121416]/42">{label}</p><p className="mt-2 truncate font-mono text-[10px] tracking-[-0.02em] text-[#121416]/70">{value}</p></div>;
-}
-
-function InfoCard({ label, title, body }: { label: string; title: string; body: string }) {
-  return <article className="bg-[#f6f3ec] p-5 sm:p-6"><span className="font-mono text-[10px] text-[#1748e8]">{label}</span><h3 className="mt-8 font-display text-xl font-semibold leading-tight tracking-[-0.04em]">{title}</h3><p className="mt-4 text-[13px] leading-7 text-[#121416]/70">{body}</p></article>;
-}
+function InfoCard({ label, title, body }: { label: string; title: string; body: string }) { return <article className="bg-[#0b1422] p-5 sm:p-6"><span className="font-mono text-[10px] text-[#22d7dc]">{label}</span><h3 className="mt-7 font-display text-xl font-semibold leading-tight tracking-[-.04em]">{title}</h3><p className="mt-4 text-[13px] leading-7 text-white/55">{body}</p></article>; }

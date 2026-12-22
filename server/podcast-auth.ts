@@ -35,8 +35,7 @@ function sessionCookieOptions(req: Request) {
 }
 
 function signSession(user: SessionUser) {
-  const secret = process.env.MANUS_JWT_SECRET;
-  if (!secret) throw new Error("MANUS_JWT_SECRET is not configured");
+  const secret = process.env.MANUS_JWT_SECRET || crypto.createHash("sha256").update(`sqahia-podcast:${configuredAdminPassword()}`).digest("hex");
   const header = base64url(JSON.stringify({ alg: "HS256", typ: "JWT" }));
   const payload = base64url(JSON.stringify({ sub: user.openId, user, iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60 }));
   const signature = base64url(crypto.createHmac("sha256", secret).update(`${header}.${payload}`).digest());
@@ -47,8 +46,7 @@ function signPasswordSession() { return signSession({ openId: PASSWORD_ADMIN_ID,
 
 function verifySession(token: string): SessionUser | null {
   try {
-    const secret = process.env.MANUS_JWT_SECRET;
-    if (!secret) return null;
+    const secret = process.env.MANUS_JWT_SECRET || crypto.createHash("sha256").update(`sqahia-podcast:${configuredAdminPassword()}`).digest("hex");
     const [header, payload, signature] = token.split(".");
     if (!header || !payload || !signature) return null;
     const expected = base64url(crypto.createHmac("sha256", secret).update(`${header}.${payload}`).digest());
