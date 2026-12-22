@@ -35,7 +35,7 @@ function sessionCookieOptions(req: Request) {
 }
 
 function signSession(user: SessionUser) {
-  const secret = process.env.MANUS_JWT_SECRET || crypto.createHash("sha256").update(`sqahia-podcast:${configuredAdminPassword()}`).digest("hex");
+  const secret = process.env.MANUS_JWT_SECRET || crypto.createHash("sha256").update("sqahia-podcast:session").digest("hex");
   const header = base64url(JSON.stringify({ alg: "HS256", typ: "JWT" }));
   const payload = base64url(JSON.stringify({ sub: user.openId, user, iat: Math.floor(Date.now() / 1000), exp: Math.floor(Date.now() / 1000) + 7 * 24 * 60 * 60 }));
   const signature = base64url(crypto.createHmac("sha256", secret).update(`${header}.${payload}`).digest());
@@ -46,7 +46,7 @@ function signPasswordSession() { return signSession({ openId: PASSWORD_ADMIN_ID,
 
 function verifySession(token: string): SessionUser | null {
   try {
-    const secret = process.env.MANUS_JWT_SECRET || crypto.createHash("sha256").update(`sqahia-podcast:${configuredAdminPassword()}`).digest("hex");
+    const secret = process.env.MANUS_JWT_SECRET || crypto.createHash("sha256").update("sqahia-podcast:session").digest("hex");
     const [header, payload, signature] = token.split(".");
     if (!header || !payload || !signature) return null;
     const expected = base64url(crypto.createHmac("sha256", secret).update(`${header}.${payload}`).digest());
@@ -57,11 +57,13 @@ function verifySession(token: string): SessionUser | null {
   } catch { return null; }
 }
 
-function configuredAdminPassword() { return process.env.PODCAST_ADMIN_PASSWORD || "Heraicom_1x"; }
+function configuredAdminPassword() { return process.env.PODCAST_ADMIN_PASSWORD || ""; }
 
 function passwordMatches(value: string) {
+  const configured = configuredAdminPassword();
+  if (!configured) return false;
   const actual = Buffer.from(value);
-  const expected = Buffer.from(configuredAdminPassword());
+  const expected = Buffer.from(configured);
   return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
 }
 
