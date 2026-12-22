@@ -22,7 +22,8 @@ function publicOrigin(req: Request) {
 }
 
 function cookieOptions(req: Request) {
-  const secure = !publicOrigin(req).startsWith("http://localhost") && !publicOrigin(req).startsWith("http://127.0.0.1");
+  const managedWebdev = Boolean(process.env.MANUS_PROJECT_ID);
+  const secure = managedWebdev || (!publicOrigin(req).startsWith("http://localhost") && !publicOrigin(req).startsWith("http://127.0.0.1"));
   return { httpOnly: true, sameSite: secure ? "none" as const : "lax" as const, secure, path: "/", maxAge: 10 * 60 * 1000 };
 }
 
