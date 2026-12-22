@@ -2,7 +2,7 @@ import type { Express, Request, Response } from "express";
 import { createMedia, createEpisode, createShow, getBroadcast, getDashboard, getEpisodeById, getMediaById, getShowById, getShowBySlug, incrementPlayCount, listEpisodes, listShows, archiveEpisode, archiveShow, startBroadcast, stopBroadcast, touchPodcastPresence, updateEpisode, updateShow, type EpisodeStatus, type ShowStatus } from "./podcast-db";
 import { requireAdmin } from "./podcast-auth";
 
-const MAX_AUDIO_BYTES = 1_073_741_824;
+const MAX_AUDIO_BYTES = 20 * 1_073_741_824;
 const AUDIO_TYPES = { "audio/mpeg": ".mp3", "audio/wav": ".wav", "audio/x-wav": ".wav" } as const;
 
 function bodyString(value: unknown, fallback = "") { return typeof value === "string" ? value.trim() : fallback; }
@@ -63,7 +63,7 @@ export function registerPodcastApi(app: Express) {
       if (!name || !mimeType || !sizeBytes) return res.status(400).json({ error: "ファイル情報が不足しています" });
       const extension = AUDIO_TYPES[mimeType as keyof typeof AUDIO_TYPES];
       if (!extension || !new RegExp(`\\${extension}$`, "i").test(name)) return res.status(415).json({ error: "MP3またはWAV（audio/mpeg / audio/wav）のみアップロードできます" });
-      if (sizeBytes <= 0 || sizeBytes > MAX_AUDIO_BYTES) return res.status(413).json({ error: "ファイルサイズは1GB以下にしてください" });
+      if (sizeBytes <= 0 || sizeBytes > MAX_AUDIO_BYTES) return res.status(413).json({ error: "ファイルサイズは20GB以下にしてください" });
       const safeName = name.normalize("NFKC").replace(/[^a-zA-Z0-9._-]/g, "_").slice(-150);
       const storageKey = `public/podcast/${cryptoRandomUuid()}${extension}`;
       const uploadUrl = await storagePresign(storageKey);

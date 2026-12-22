@@ -6,7 +6,7 @@ export type PodcastEpisode = {
   media?: { stableUrl: string; durationSeconds: number | null; sizeBytes: number; mimeType: string; originalName?: string };
 };
 
-type LiveProps = { onAir?: boolean; liveStartAt?: string | null; liveLabel?: string };
+type LiveProps = { onAir?: boolean; liveStartAt?: string | null; liveStartUnixMs?: number | null; clockOffsetMs?: number; liveLabel?: string };
 
 function formatTime(value: number) {
   if (!Number.isFinite(value)) return "00:00";
@@ -19,7 +19,7 @@ function parseUtc(value: string) {
   return Date.parse(/[zZ]|[+-]\d\d:\d\d$/.test(normalized) ? normalized : `${normalized}Z`);
 }
 
-export default function PodcastPlayer({ episode, compact = false, onAir = false, liveStartAt = null, liveLabel = "ON AIR" }: { episode: PodcastEpisode; compact?: boolean } & LiveProps) {
+export default function PodcastPlayer({ episode, compact = false, onAir = false, liveStartAt = null, liveStartUnixMs = null, clockOffsetMs = 0, liveLabel = "ON AIR" }: { episode: PodcastEpisode; compact?: boolean } & LiveProps) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -37,12 +37,13 @@ export default function PodcastPlayer({ episode, compact = false, onAir = false,
   useEffect(() => {
     if (!onAir || !playing || !liveStartAt || !audioRef.current) return;
     const interval = window.setInterval(() => {
-      const target = Math.max(0, (Date.now() - parseUtc(liveStartAt)) / 1000);
+      const startMs = liveStartUnixMs ?? parseUtc(liveStartAt);
+      const target = Math.max(0, (Date.now() + clockOffsetMs - startMs) / 1000);
       const audio = audioRef.current;
       if (audio && Math.abs(audio.currentTime - target) > 1.5) audio.currentTime = target;
     }, 2000);
     return () => window.clearInterval(interval);
-  }, [onAir, playing, liveStartAt]);
+  }, [onAir, playing, liveStartAt, liveStartUnixMs, clockOffsetMs]);
 
   useEffect(() => () => {
     if (animationRef.current) cancelAnimationFrame(animationRef.current);
@@ -73,7 +74,10 @@ export default function PodcastPlayer({ episode, compact = false, onAir = false,
   };
 
   const syncToLive = () => {
-    if (onAir && liveStartAt && audioRef.current) audioRef.current.currentTime = Math.max(0, (Date.now() - parseUtc(liveStartAt)) / 1000);
+    if (onAir && (liveStartUnixMs || liveStartAt) && audioRef.current) {
+      const startMs = liveStartUnixMs ?? parseUtc(liveStartAt!);
+      audioRef.current.currentTime = Math.max(0, (Date.now() + clockOffsetMs - startMs) / 1000);
+    }
   };
 
   const toggle = async () => {

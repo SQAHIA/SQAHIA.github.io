@@ -294,7 +294,7 @@ export async function getDashboard() {
 }
 
 export type BroadcastStatus = "off_air" | "on_air";
-export type PodcastBroadcast = { status: BroadcastStatus; episodeId: number | null; startedAt: string | null; listeners: number };
+export type PodcastBroadcast = { status: BroadcastStatus; episodeId: number | null; startedAt: string | null; startedAtUnixMs: number | null; serverUnixMs: number; listeners: number };
 
 export async function getBroadcast(): Promise<PodcastBroadcast> {
   const db = getPodcastPool();
@@ -302,7 +302,7 @@ export async function getBroadcast(): Promise<PodcastBroadcast> {
   const [[row]] = await db.query<RowDataPacket[]>("SELECT status, episodeId, startedAt FROM podcast_broadcast WHERE id=1");
   const [[count]] = await db.query<RowDataPacket[]>("SELECT COUNT(*) AS listeners FROM podcast_presence WHERE lastSeenAt >= DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 30 SECOND)");
   const startedAt = row?.startedAt ? new Date(`${String(row.startedAt).replace(" ", "T")}Z`).toISOString() : null;
-  return { status: row?.status === "on_air" ? "on_air" : "off_air", episodeId: row?.episodeId == null ? null : Number(row.episodeId), startedAt, listeners: Number(count?.listeners || 0) };
+  return { status: row?.status === "on_air" ? "on_air" : "off_air", episodeId: row?.episodeId == null ? null : Number(row.episodeId), startedAt, startedAtUnixMs: startedAt ? Date.parse(startedAt) : null, serverUnixMs: Date.now(), listeners: Number(count?.listeners || 0) };
 }
 
 export async function startBroadcast(episodeId: number) {
