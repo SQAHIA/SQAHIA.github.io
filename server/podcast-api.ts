@@ -1,9 +1,18 @@
 import type { Express, Request, Response } from "express";
+import { createReadStream, createWriteStream } from "node:fs";
+import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import path from "node:path";
 import { createMedia, createEpisode, createShow, getBroadcast, getDashboard, getEpisodeById, getMediaById, getShowById, getShowBySlug, incrementPlayCount, listEpisodes, listShows, archiveEpisode, archiveShow, startBroadcast, stopBroadcast, touchPodcastPresence, updateEpisode, updateShow, type EpisodeStatus, type ShowStatus } from "./podcast-db";
 import { requireAdmin } from "./podcast-auth";
 
 const MAX_AUDIO_BYTES = 20 * 1_073_741_824;
 const AUDIO_TYPES = { "audio/mpeg": ".mp3", "audio/wav": ".wav", "audio/x-wav": ".wav" } as const;
+const RESUMABLE_CHUNK_BYTES = 16 * 1024 * 1024;
+const RESUMABLE_DIR = path.join(process.env.TMPDIR || "/tmp", "sqahia-podcast-uploads");
+type ResumableUpload = { id: string; filePath: string; storageKey: string; stableUrl: string; uploadUrl: string; originalName: string; mimeType: string; sizeBytes: number; receivedBytes: number };
+async function saveResumable(upload: ResumableUpload) { await mkdir(RESUMABLE_DIR, { recursive: true }); await writeFile(path.join(RESUMABLE_DIR, `${upload.id}.json`), JSON.stringify(upload), "utf8"); }
+async function loadResumable(id: string) { try { return JSON.parse(await readFile(path.join(RESUMABLE_DIR, `${id}.json`), "utf8")) as ResumableUpload; } catch { return null; } }
+async function removeResumable(upload: ResumableUpload) { await Promise.all([rm(upload.filePath, { force: true }), rm(path.join(RESUMABLE_DIR, `${upload.id}.json`), { force: true })]); }
 
 function bodyString(value: unknown, fallback = "") { return typeof value === "string" ? value.trim() : fallback; }
 function bodyNumber(value: unknown) { const n = Number(value); return Number.isFinite(n) ? n : null; }
@@ -68,6 +77,32 @@ export function registerPodcastApi(app: Express) {
       const storageKey = `public/podcast/${cryptoRandomUuid()}${extension}`;
       const uploadUrl = await storagePresign(storageKey);
       res.json({ uploadUrl, storageKey, stableUrl: `/manus-storage/${storageKey}`, originalName: safeName, mimeType, sizeBytes });
+    } catch (e) { sendError(res, e); }
+  });
+  app.post("/api/podcast/media/resumable/init", requireAdmin, async (req, res) => {
+    try {
+      const name = bodyString(req.body?.name); const mimeType = bodyString(req.body?.mimeType).toLowerCase(); const sizeBytes = bodyNumber(req.body?.sizeBytes); const extension = AUDIO_TYPES[mimeType as keyof typeof AUDIO_TYPES];
+      if (!name || !mimeType || !sizeBytes) return res.status(400).json({ error: "ファイル情報が不足しています" });
+      if (!extension || !new RegExp(`\\${extension}$`, "i").test(name)) return res.status(415).json({ error: "MP3またはWAVのみアップロードできます" });
+      if (sizeBytes <= 0 || sizeBytes > MAX_AUDIO_BYTES) return res.status(413).json({ error: "ファイルサイズは20GB以下にしてください" });
+      const id = cryptoRandomUuid(); const storageKey = `public/podcast/${cryptoRandomUuid()}${extension}`; const uploadUrl = await storagePresign(storageKey); const upload: ResumableUpload = { id, filePath: path.join(RESUMABLE_DIR, `${id}.part`), storageKey, stableUrl: `/manus-storage/${storageKey}`, uploadUrl, originalName: name.normalize("NFKC").replace(/[^a-zA-Z0-9._-]/g, "_").slice(-150), mimeType, sizeBytes, receivedBytes: 0 };
+      await saveResumable(upload); await writeFile(upload.filePath, ""); res.json({ uploadId: id, chunkSize: RESUMABLE_CHUNK_BYTES, receivedBytes: 0, originalName: upload.originalName, mimeType, sizeBytes, storageKey, stableUrl: upload.stableUrl });
+    } catch (e) { sendError(res, e); }
+  });
+  app.put("/api/podcast/media/resumable/:id/chunk", requireAdmin, async (req, res) => {
+    try {
+      const upload = await loadResumable(req.params.id); if (!upload) return res.status(404).json({ error: "アップロードセッションが見つかりません" });
+      const offset = Number(req.headers["upload-offset"]); const length = Number(req.headers["content-length"]); if (!Number.isSafeInteger(offset) || offset !== upload.receivedBytes || !Number.isSafeInteger(length) || length <= 0 || length > RESUMABLE_CHUNK_BYTES || offset + length > upload.sizeBytes) return res.status(400).json({ error: "チャンク位置またはサイズが不正です", receivedBytes: upload.receivedBytes });
+      await new Promise<void>((resolve, reject) => { let received = 0; const target = createWriteStream(upload.filePath, { flags: "r+", start: offset }); req.on("data", chunk => { received += chunk.length; }); req.pipe(target); target.on("finish", () => received === length ? resolve() : reject(new Error("チャンクの実サイズがContent-Lengthと一致しません"))); target.on("error", reject); req.on("error", reject); });
+      upload.receivedBytes += length; await saveResumable(upload); res.json({ uploadId: upload.id, receivedBytes: upload.receivedBytes, complete: upload.receivedBytes === upload.sizeBytes });
+    } catch (e) { sendError(res, e); }
+  });
+  app.post("/api/podcast/media/resumable/:id/complete", requireAdmin, async (req, res) => {
+    try {
+      const upload = await loadResumable(req.params.id); if (!upload) return res.status(404).json({ error: "アップロードセッションが見つかりません" }); if (upload.receivedBytes !== upload.sizeBytes) return res.status(409).json({ error: "全チャンクが届いていません", receivedBytes: upload.receivedBytes });
+      const info = await stat(upload.filePath); if (info.size !== upload.sizeBytes) return res.status(409).json({ error: "アップロードサイズを確認できません" });
+      const storageResponse = await fetch(upload.uploadUrl, { method: "PUT", headers: { "Content-Type": upload.mimeType, "Content-Length": String(upload.sizeBytes) }, body: createReadStream(upload.filePath), duplex: "half" } as unknown as RequestInit); if (!storageResponse.ok) throw new Error(`Storage upload failed (${storageResponse.status})`);
+      await removeResumable(upload); res.json({ storageKey: upload.storageKey, stableUrl: upload.stableUrl, originalName: upload.originalName, mimeType: upload.mimeType, sizeBytes: upload.sizeBytes });
     } catch (e) { sendError(res, e); }
   });
   app.post("/api/podcast/media", requireAdmin, async (req, res) => {
