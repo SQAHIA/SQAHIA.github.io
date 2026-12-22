@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowUpRight, BrainCircuit, Menu, Radio, Signal, Users, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import PodcastPlayer, { type PodcastEpisode } from "@/components/PodcastPlayer";
 import { apiFetch } from "@/lib/api";
 
@@ -19,11 +19,24 @@ export default function SAirPage() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [broadcast, setBroadcast] = useState<Broadcast | null>(null);
   const [clockOffsetMs, setClockOffsetMs] = useState(0);
+  const stableBroadcastRef = useRef<Broadcast | null>(null);
+  const offAirPollsRef = useRef(0);
   useEffect(() => {
     let active = true;
     const id = clientId();
-    const apply = (value: Broadcast | null, receivedAt: number) => { if (!active || !value) return; setBroadcast(value); if (Number.isFinite(value.serverUnixMs)) setClockOffsetMs(value.serverUnixMs - receivedAt); };
-    const refresh = () => { const sent = Date.now(); apiFetch("/api/podcast/broadcast").then(r => r.ok ? r.json() : null).then(value => apply(value, Math.round((sent + Date.now()) / 2))).catch(() => undefined); };
+    const apply = (value: Broadcast | null, receivedAt: number) => {
+      if (!active || !value) return;
+      if (value.status === "off_air" && stableBroadcastRef.current?.status === "on_air") {
+        offAirPollsRef.current += 1;
+        if (offAirPollsRef.current < 2) return;
+      } else if (value.status === "on_air") {
+        offAirPollsRef.current = 0;
+      }
+      stableBroadcastRef.current = value;
+      setBroadcast(value);
+      if (Number.isFinite(value.serverUnixMs)) setClockOffsetMs(value.serverUnixMs - receivedAt);
+    };
+    const refresh = () => { const sent = Date.now(); apiFetch("/api/podcast/broadcast", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(value => apply(value, Math.round((sent + Date.now()) / 2))).catch(() => undefined); };
     const presence = () => { const sent = Date.now(); return apiFetch("/api/podcast/presence", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clientId: id }) }).then(r => r.ok ? r.json() : null).then(value => apply(value, Math.round((sent + Date.now()) / 2))).catch(() => undefined); };
     refresh(); presence();
     const timer = window.setInterval(refresh, 4000);
