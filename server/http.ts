@@ -1,6 +1,6 @@
 import type { Express, Request, Response, NextFunction } from "express";
 
-const previewOriginPattern = /^https:\/\/(?:[a-z0-9-]+\.)?(?:manus\.computer|manuspre\.computer|manus-asia\.computer|manusvm\.computer)$/i;
+const previewOriginPattern = /^https:\/\/(?:[a-z0-9-]+\.)*(?:manus\.computer|manuspre\.computer|manus-asia\.computer|manusvm\.computer)$/i;
 
 function allowedOrigins() {
   return new Set([
