@@ -80,7 +80,7 @@ export default function Home() {
         <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-12">
           <a href="#top" className="group flex items-center gap-3" aria-label="SQAHIA Digital トップへ">
             <img
-              src="/manus-storage/sqahia-logo-official_8e289d78_b4e73e2c.png"
+              src="/manus-storage/sqahia-logo-official_8e289d78.png"
               alt=""
               className="official-logo h-10 w-10 object-contain transition-transform duration-300 group-hover:scale-105"
             />

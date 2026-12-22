@@ -41,7 +41,7 @@ const growth = [
 ];
 
 function Mark() {
-  return <img src="/manus-storage/sqahia-logo-official_8e289d78_b4e73e2c.png" alt="" className="official-logo h-10 w-10 object-contain" />;
+  return <img src="/manus-storage/sqahia-logo-official_8e289d78.png" alt="" className="official-logo h-10 w-10 object-contain" />;
 }
 
 export default function RoadToCorporation() {
