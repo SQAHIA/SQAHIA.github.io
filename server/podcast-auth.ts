@@ -23,7 +23,7 @@ function publicOrigin(req: Request) {
 
 function cookieOptions(req: Request) {
   const secure = !publicOrigin(req).startsWith("http://localhost") && !publicOrigin(req).startsWith("http://127.0.0.1");
-  return { httpOnly: true, sameSite: "lax" as const, secure, path: "/", maxAge: 10 * 60 * 1000 };
+  return { httpOnly: true, sameSite: secure ? "none" as const : "lax" as const, secure, path: "/", maxAge: 10 * 60 * 1000 };
 }
 
 function sessionCookieOptions(req: Request) {
