@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Pause, Play, RotateCcw, RotateCw, Radio } from "lucide-react";
+import { apiFetch, apiUrl } from "@/lib/api";
 
 export type PodcastEpisode = {
   id: number; title: string; description: string; episodeNumber: number | null; publishAt: string | null; playCount: number; status: string; showName?: string;
@@ -86,15 +87,15 @@ export default function PodcastPlayer({ episode, compact = false, onAir = false,
       prepareSpectrum();
       if (audioContextRef.current?.state === "suspended") await audioContextRef.current.resume();
       syncToLive(); setJoined(onAir); await audio.play();
-      fetch(`/api/podcast/episodes/${episode.id}/play`, { method: "POST" }).catch(() => undefined);
+      apiFetch(`/api/podcast/episodes/${episode.id}/play`, { method: "POST" }).catch(() => undefined);
       if (onAir) drawSpectrum();
     } else audio.pause();
   };
   const seek = (delta: number) => { if (audioRef.current && !onAir) audioRef.current.currentTime = Math.max(0, Math.min(duration || Infinity, audioRef.current.currentTime + delta)); };
-  const source = episode.media?.stableUrl || "";
+  const source = apiUrl(episode.media?.stableUrl || "");
 
   return <div className={`podcast-player ${compact ? "podcast-player-compact" : ""}`}>
-    <audio ref={audioRef} src={source} preload="metadata" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => { setPlaying(false); if (animationRef.current) cancelAnimationFrame(animationRef.current); }} onLoadedMetadata={(event) => { setDuration(event.currentTarget.duration); syncToLive(); }} onTimeUpdate={(event) => setCurrent(event.currentTarget.currentTime)} />
+    <audio ref={audioRef} src={source} crossOrigin="anonymous" preload="metadata" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => { setPlaying(false); if (animationRef.current) cancelAnimationFrame(animationRef.current); }} onLoadedMetadata={(event) => { setDuration(event.currentTarget.duration); syncToLive(); }} onTimeUpdate={(event) => setCurrent(event.currentTarget.currentTime)} />
     {onAir && !compact && <div className="podcast-live-spectrum"><div className="flex items-center justify-between"><span className="podcast-live-badge"><Radio size={12} /> {liveLabel}</span><span className="font-mono text-[9px] text-white/45">{joined ? "SYNCED TO LIVE" : "CLICK TO JOIN"}</span></div><canvas ref={canvasRef} aria-label="オンエア音声スペクトログラム" role="img" /></div>}
     <div className="flex items-center gap-3">
       <button type="button" onClick={toggle} className="podcast-control podcast-play" aria-label={playing ? "一時停止" : onAir ? "オンエアに参加" : "再生"}>{playing ? <Pause size={17} /> : <Play size={17} fill="currentColor" />}</button>

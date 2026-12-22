@@ -1,6 +1,7 @@
 import { ArrowLeft, ArrowUpRight, BrainCircuit, Menu, Radio, Signal, Users, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import PodcastPlayer, { type PodcastEpisode } from "@/components/PodcastPlayer";
+import { apiFetch } from "@/lib/api";
 
 const topLinks = [["ABOUT", "/about"], ["BUSINESS", "/business"], ["PRODUCTS", "/products"], ["TECH", "/technology"], ["RESEARCH", "/research"], ["QA", "/qa-security"], ["DOWNLOADS", "/downloads"]];
 type Broadcast = { status: "off_air" | "on_air"; episodeId: number | null; startedAt: string | null; startedAtUnixMs: number | null; serverUnixMs: number; listeners: number; episode: PodcastEpisode | null };
@@ -11,7 +12,7 @@ export default function SAirPage() {
   const [clockOffsetMs, setClockOffsetMs] = useState(0);
   useEffect(() => {
     let active = true;
-    const refresh = () => { const sent = Date.now(); fetch("/api/podcast/broadcast").then(r => r.ok ? r.json() : null).then(value => { if (!active || !value) return; setBroadcast(value); if (Number.isFinite(value.serverUnixMs)) setClockOffsetMs(value.serverUnixMs - Math.round((sent + Date.now()) / 2)); }).catch(() => undefined); };
+    const refresh = () => { const sent = Date.now(); apiFetch("/api/podcast/broadcast").then(r => r.ok ? r.json() : null).then(value => { if (!active || !value) return; setBroadcast(value); if (Number.isFinite(value.serverUnixMs)) setClockOffsetMs(value.serverUnixMs - Math.round((sent + Date.now()) / 2)); }).catch(() => undefined); };
     refresh(); const timer = window.setInterval(refresh, 4000); return () => { active = false; window.clearInterval(timer); };
   }, []);
   const live = broadcast?.status === "on_air" ? broadcast.episode : null;

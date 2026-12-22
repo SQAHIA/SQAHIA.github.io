@@ -5,6 +5,7 @@ import { fileURLToPath } from "url";
 import { ensurePodcastSchema } from "./podcast-db";
 import { registerAuthRoutes } from "./podcast-auth";
 import { registerPodcastApi } from "./podcast-api";
+import { registerManagedStorageProxy, registerPodcastCors } from "./http";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -13,9 +14,11 @@ async function startServer() {
   const app = express();
   const server = createServer(app);
 
+  registerPodcastCors(app);
   app.use(express.json({ limit: "1mb" }));
   registerAuthRoutes(app);
   registerPodcastApi(app);
+  registerManagedStorageProxy(app);
 
   try {
     await ensurePodcastSchema();

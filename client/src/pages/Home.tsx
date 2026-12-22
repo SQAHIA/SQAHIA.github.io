@@ -14,6 +14,7 @@ import {
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
+import { apiFetch } from "@/lib/api";
 
 const services = [
   { number: "01", title: "Software", ja: "ソフトウェアをつくる", description: "OS、システム、アプリケーション、開発基盤を通じて、自社プロダクトの体験を支える技術を育てます。", points: ["OS・システムソフトウェア", "開発ツール・技術基盤", "API・開発支援技術"] },
@@ -70,7 +71,7 @@ export default function Home() {
 
   useEffect(() => {
     let active = true;
-    const refreshSAir = () => fetch("/api/podcast/broadcast").then((response) => response.ok ? response.json() : null).then((value) => { if (active) { setSAirOnAir(value?.status === "on_air" && Boolean(value?.episode)); setSAirTitle(value?.episode?.title || ""); } }).catch(() => undefined);
+    const refreshSAir = () => apiFetch("/api/podcast/broadcast").then((response) => response.ok ? response.json() : null).then((value) => { if (active) { setSAirOnAir(value?.status === "on_air" && Boolean(value?.episode)); setSAirTitle(value?.episode?.title || ""); } }).catch(() => undefined);
     refreshSAir();
     const timer = window.setInterval(refreshSAir, 5000);
     return () => { active = false; window.clearInterval(timer); };

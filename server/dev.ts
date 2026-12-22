@@ -6,12 +6,14 @@ import { createServer as createViteServer } from "vite";
 import { ensurePodcastSchema } from "./podcast-db";
 import { registerAuthRoutes } from "./podcast-auth";
 import { registerPodcastApi } from "./podcast-api";
+import { registerPodcastCors } from "./http";
 
 const root = path.resolve(import.meta.dirname, "..");
 
 async function startDevServer() {
   const app = express();
   const httpServer = createHttpServer(app);
+  registerPodcastCors(app);
   app.use(express.json({ limit: "1mb" }));
   registerAuthRoutes(app);
   registerPodcastApi(app);
