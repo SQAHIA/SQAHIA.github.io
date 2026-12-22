@@ -115,6 +115,24 @@ export async function ensurePodcastSchema() {
       INDEX idx_podcast_episode_updated (updatedAt)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   `);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS podcast_broadcast (
+      id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
+      episodeId INT UNSIGNED NULL,
+      status ENUM('off_air','on_air') NOT NULL DEFAULT 'off_air',
+      startedAt DATETIME(3) NULL,
+      updatedAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+      CONSTRAINT fk_podcast_broadcast_episode FOREIGN KEY (episodeId) REFERENCES podcast_episodes(id)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
+  await pool.query(`INSERT IGNORE INTO podcast_broadcast (id, status) VALUES (1, 'off_air')`);
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS podcast_presence (
+      clientId VARCHAR(80) NOT NULL PRIMARY KEY,
+      lastSeenAt DATETIME(3) NOT NULL,
+      INDEX idx_podcast_presence_last_seen (lastSeenAt)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
 }
 
 function slugify(value: string) {
@@ -273,6 +291,35 @@ export async function getDashboard() {
     (SELECT COALESCE(SUM(playCount),0) FROM podcast_episodes) AS totalPlays`);
   const recent = await listEpisodes({});
   return { shows: Number(summary.shows), publishedEpisodes: Number(summary.publishedEpisodes), draftEpisodes: Number(summary.draftEpisodes), totalBytes: Number(summary.totalBytes), totalPlays: Number(summary.totalPlays), recent: recent.slice(0, 8) };
+}
+
+export type BroadcastStatus = "off_air" | "on_air";
+export type PodcastBroadcast = { status: BroadcastStatus; episodeId: number | null; startedAt: string | null; listeners: number };
+
+export async function getBroadcast(): Promise<PodcastBroadcast> {
+  const db = getPodcastPool();
+  await db.execute("DELETE FROM podcast_presence WHERE lastSeenAt < DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 30 SECOND)");
+  const [[row]] = await db.query<RowDataPacket[]>("SELECT status, episodeId, startedAt FROM podcast_broadcast WHERE id=1");
+  const [[count]] = await db.query<RowDataPacket[]>("SELECT COUNT(*) AS listeners FROM podcast_presence WHERE lastSeenAt >= DATE_SUB(UTC_TIMESTAMP(3), INTERVAL 30 SECOND)");
+  const startedAt = row?.startedAt ? new Date(`${String(row.startedAt).replace(" ", "T")}Z`).toISOString() : null;
+  return { status: row?.status === "on_air" ? "on_air" : "off_air", episodeId: row?.episodeId == null ? null : Number(row.episodeId), startedAt, listeners: Number(count?.listeners || 0) };
+}
+
+export async function startBroadcast(episodeId: number) {
+  const episode = await getEpisodeById(episodeId);
+  if (!episode || episode.status !== "published" || !episode.showSlug) return null;
+  await getPodcastPool().execute("UPDATE podcast_broadcast SET episodeId=?, status='on_air', startedAt=UTC_TIMESTAMP(3) WHERE id=1", [episodeId]);
+  return getBroadcast();
+}
+
+export async function stopBroadcast() {
+  await getPodcastPool().execute("UPDATE podcast_broadcast SET status='off_air', episodeId=NULL, startedAt=NULL WHERE id=1");
+  return getBroadcast();
+}
+
+export async function touchPodcastPresence(clientId: string) {
+  await getPodcastPool().execute("INSERT INTO podcast_presence (clientId, lastSeenAt) VALUES (?, UTC_TIMESTAMP(3)) ON DUPLICATE KEY UPDATE lastSeenAt=UTC_TIMESTAMP(3)", [clientId]);
+  return getBroadcast();
 }
 
 export { slugify };

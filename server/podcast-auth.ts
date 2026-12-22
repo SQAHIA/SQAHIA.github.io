@@ -3,6 +3,9 @@ import type { Request, Response, NextFunction } from "express";
 
 const SESSION_COOKIE = "webdev_app_session";
 const OAUTH_STATE_COOKIE = "podcast_oauth_state";
+const PASSWORD_COOKIE = "podcast_admin_session";
+const PASSWORD_ADMIN_ID = "password-admin";
+const passwordAttempts = new Map<string, { count: number; resetAt: number }>();
 
 type SessionUser = { openId: string; name?: string; email?: string; [key: string]: unknown };
 
@@ -40,6 +43,8 @@ function signSession(user: SessionUser) {
   return `${header}.${payload}.${signature}`;
 }
 
+function signPasswordSession() { return signSession({ openId: PASSWORD_ADMIN_ID, name: "Password Admin" }); }
+
 function verifySession(token: string): SessionUser | null {
   try {
     const secret = process.env.MANUS_JWT_SECRET;
@@ -54,18 +59,26 @@ function verifySession(token: string): SessionUser | null {
   } catch { return null; }
 }
 
+function configuredAdminPassword() { return process.env.PODCAST_ADMIN_PASSWORD || "Heraicom_1x"; }
+
+function passwordMatches(value: string) {
+  const actual = Buffer.from(value);
+  const expected = Buffer.from(configuredAdminPassword());
+  return actual.length === expected.length && crypto.timingSafeEqual(actual, expected);
+}
+
 function adminIds() {
   return [process.env.OWNER_OPEN_ID, ...(process.env.PODCAST_ADMIN_OPEN_IDS || "").split(",")]
     .map(value => value?.trim()).filter(Boolean) as string[];
 }
 
 export function isAdmin(user: SessionUser | null) {
-  return Boolean(user?.openId && adminIds().includes(user.openId));
+  return Boolean(user?.openId && (user.openId === PASSWORD_ADMIN_ID || adminIds().includes(user.openId)));
 }
 
 export function currentUser(req: Request) {
   const cookies = parseCookies(req.headers.cookie);
-  return cookies[SESSION_COOKIE] ? verifySession(cookies[SESSION_COOKIE]) : null;
+  return (cookies[SESSION_COOKIE] ? verifySession(cookies[SESSION_COOKIE]) : null) || (cookies[PASSWORD_COOKIE] ? verifySession(cookies[PASSWORD_COOKIE]) : null);
 }
 
 export function requireAdmin(req: Request, res: Response, next: NextFunction) {
@@ -80,6 +93,19 @@ export function registerAuthRoutes(app: import("express").Express) {
   app.get("/api/auth/me", (req, res) => {
     const user = currentUser(req);
     res.json({ authenticated: Boolean(user), admin: isAdmin(user), user: user ? { openId: user.openId, name: user.name, email: user.email } : null });
+  });
+
+  app.post("/api/auth/password-login", (req, res) => {
+    const ip = String(req.headers["x-forwarded-for"] || req.socket.remoteAddress || "unknown").split(",")[0].trim();
+    const now = Date.now(); const attempt = passwordAttempts.get(ip);
+    if (attempt && attempt.resetAt > now && attempt.count >= 5) return res.status(429).json({ error: "試行回数が多すぎます。15分後に再試行してください。" });
+    if (!passwordMatches(typeof req.body?.password === "string" ? req.body.password : "")) {
+      passwordAttempts.set(ip, { count: (attempt && attempt.resetAt > now ? attempt.count : 0) + 1, resetAt: now + 15 * 60 * 1000 });
+      return res.status(401).json({ error: "パスワードが正しくありません" });
+    }
+    passwordAttempts.delete(ip);
+    res.cookie(PASSWORD_COOKIE, signPasswordSession(), sessionCookieOptions(req));
+    res.json({ ok: true });
   });
 
   app.get("/api/auth/login", (req, res) => {
@@ -128,6 +154,7 @@ export function registerAuthRoutes(app: import("express").Express) {
 
   app.post("/api/auth/logout", (req, res) => {
     res.clearCookie(SESSION_COOKIE, { path: "/" });
+    res.clearCookie(PASSWORD_COOKIE, { path: "/" });
     res.json({ ok: true });
   });
 }

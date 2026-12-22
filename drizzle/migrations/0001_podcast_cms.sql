@@ -43,3 +43,20 @@ CREATE TABLE IF NOT EXISTS `podcast_episodes` (
   INDEX `idx_podcast_episode_public` (`showId`, `status`, `publishAt`),
   INDEX `idx_podcast_episode_updated` (`updatedAt`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `podcast_broadcast` (
+  `id` TINYINT UNSIGNED NOT NULL PRIMARY KEY,
+  `episodeId` INT UNSIGNED NULL,
+  `status` ENUM('off_air','on_air') NOT NULL DEFAULT 'off_air',
+  `startedAt` DATETIME(3) NULL,
+  `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+  CONSTRAINT `fk_podcast_broadcast_episode` FOREIGN KEY (`episodeId`) REFERENCES `podcast_episodes` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO `podcast_broadcast` (`id`, `status`) VALUES (1, 'off_air');
+
+CREATE TABLE IF NOT EXISTS `podcast_presence` (
+  `clientId` VARCHAR(80) NOT NULL PRIMARY KEY,
+  `lastSeenAt` DATETIME(3) NOT NULL,
+  INDEX `idx_podcast_presence_last_seen` (`lastSeenAt`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

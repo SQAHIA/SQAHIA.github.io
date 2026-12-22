@@ -1,8 +1,9 @@
 import type { Express, Request, Response } from "express";
-import { createMedia, createEpisode, createShow, getDashboard, getEpisodeById, getMediaById, getShowById, getShowBySlug, incrementPlayCount, listEpisodes, listShows, archiveEpisode, archiveShow, updateEpisode, updateShow, type EpisodeStatus, type ShowStatus } from "./podcast-db";
+import { createMedia, createEpisode, createShow, getBroadcast, getDashboard, getEpisodeById, getMediaById, getShowById, getShowBySlug, incrementPlayCount, listEpisodes, listShows, archiveEpisode, archiveShow, startBroadcast, stopBroadcast, touchPodcastPresence, updateEpisode, updateShow, type EpisodeStatus, type ShowStatus } from "./podcast-db";
 import { requireAdmin } from "./podcast-auth";
 
-const MAX_MP3_BYTES = 1_073_741_824;
+const MAX_AUDIO_BYTES = 1_073_741_824;
+const AUDIO_TYPES = { "audio/mpeg": ".mp3", "audio/wav": ".wav", "audio/x-wav": ".wav" } as const;
 
 function bodyString(value: unknown, fallback = "") { return typeof value === "string" ? value.trim() : fallback; }
 function bodyNumber(value: unknown) { const n = Number(value); return Number.isFinite(n) ? n : null; }
@@ -60,18 +61,19 @@ export function registerPodcastApi(app: Express) {
     try {
       const name = bodyString(req.body?.name); const mimeType = bodyString(req.body?.mimeType).toLowerCase(); const sizeBytes = bodyNumber(req.body?.sizeBytes);
       if (!name || !mimeType || !sizeBytes) return res.status(400).json({ error: "ファイル情報が不足しています" });
-      if (mimeType !== "audio/mpeg" || !/\.mp3$/i.test(name)) return res.status(415).json({ error: "MP3（audio/mpeg）のみアップロードできます" });
-      if (sizeBytes <= 0 || sizeBytes > MAX_MP3_BYTES) return res.status(413).json({ error: "ファイルサイズは1GB以下にしてください" });
+      const extension = AUDIO_TYPES[mimeType as keyof typeof AUDIO_TYPES];
+      if (!extension || !new RegExp(`\\${extension}$`, "i").test(name)) return res.status(415).json({ error: "MP3またはWAV（audio/mpeg / audio/wav）のみアップロードできます" });
+      if (sizeBytes <= 0 || sizeBytes > MAX_AUDIO_BYTES) return res.status(413).json({ error: "ファイルサイズは1GB以下にしてください" });
       const safeName = name.normalize("NFKC").replace(/[^a-zA-Z0-9._-]/g, "_").slice(-150);
-      const storageKey = `public/podcast/${cryptoRandomUuid()}.mp3`;
+      const storageKey = `public/podcast/${cryptoRandomUuid()}${extension}`;
       const uploadUrl = await storagePresign(storageKey);
-      res.json({ uploadUrl, storageKey, stableUrl: `/manus-storage/${storageKey}`, originalName: safeName, mimeType: "audio/mpeg", sizeBytes });
+      res.json({ uploadUrl, storageKey, stableUrl: `/manus-storage/${storageKey}`, originalName: safeName, mimeType, sizeBytes });
     } catch (e) { sendError(res, e); }
   });
   app.post("/api/podcast/media", requireAdmin, async (req, res) => {
     try {
       const storageKey = bodyString(req.body?.storageKey); const stableUrl = bodyString(req.body?.stableUrl); const originalName = bodyString(req.body?.originalName); const mimeType = bodyString(req.body?.mimeType).toLowerCase(); const sizeBytes = bodyNumber(req.body?.sizeBytes);
-      if (!/^public\/podcast\/[a-f0-9-]+\.mp3$/i.test(storageKey) || stableUrl !== `/manus-storage/${storageKey}` || !originalName || mimeType !== "audio/mpeg" || !sizeBytes || sizeBytes <= 0 || sizeBytes > MAX_MP3_BYTES) return res.status(400).json({ error: "音声メタデータが不正です" });
+      if (!/^public\/podcast\/[a-f0-9-]+\.(mp3|wav)$/i.test(storageKey) || stableUrl !== `/manus-storage/${storageKey}` || !originalName || !AUDIO_TYPES[mimeType as keyof typeof AUDIO_TYPES] || !sizeBytes || sizeBytes <= 0 || sizeBytes > MAX_AUDIO_BYTES) return res.status(400).json({ error: "音声メタデータが不正です" });
       const media = await createMedia({ storageKey, stableUrl, originalName: originalName.slice(0, 255), mimeType, sizeBytes, durationSeconds: bodyNumber(req.body?.durationSeconds) });
       res.status(201).json(media);
     } catch (e) { sendError(res, e); }
@@ -81,11 +83,16 @@ export function registerPodcastApi(app: Express) {
   app.get("/api/podcast/public/:slug", async (req, res) => { try { const show = await getShowBySlug(req.params.slug, true); if (!show) return res.status(404).json({ error: "番組が見つかりません" }); res.json({ show, episodes: await listEpisodes({ publicOnly: true, showId: show.id }) }); } catch (e) { sendError(res, e); } });
   app.post("/api/podcast/episodes/:id/play", async (req, res) => { try { const episode = await getEpisodeById(Number(req.params.id)); if (!episode || episode.status !== "published" || !episode.showSlug) return res.status(404).json({ error: "エピソードが見つかりません" }); await incrementPlayCount(episode.id); res.json({ ok: true }); } catch (e) { sendError(res, e); } });
 
+  app.get("/api/podcast/broadcast", async (_req, res) => { try { const broadcast = await getBroadcast(); const episode = broadcast.episodeId ? await getEpisodeById(broadcast.episodeId) : null; res.json({ ...broadcast, episode: episode?.status === "published" ? episode : null }); } catch (e) { sendError(res, e); } });
+  app.post("/api/podcast/broadcast/start", requireAdmin, async (req, res) => { try { const broadcast = await startBroadcast(Number(req.body?.episodeId)); if (!broadcast) return res.status(400).json({ error: "公開済みエピソードを選択してください" }); const episode = await getEpisodeById(broadcast.episodeId!); res.json({ ...broadcast, episode }); } catch (e) { sendError(res, e); } });
+  app.post("/api/podcast/broadcast/stop", requireAdmin, async (_req, res) => { try { res.json(await stopBroadcast()); } catch (e) { sendError(res, e); } });
+  app.post("/api/podcast/presence", async (req, res) => { try { const clientId = bodyString(req.body?.clientId); if (!/^[a-zA-Z0-9_-]{12,80}$/.test(clientId)) return res.status(400).json({ error: "clientIdが不正です" }); res.json(await touchPodcastPresence(clientId)); } catch (e) { sendError(res, e); } });
+
   app.get("/podcast/rss/:slug", async (req, res) => {
     try {
       const show = await getShowBySlug(req.params.slug, true); if (!show) return res.status(404).type("text").send("Feed not found");
       const episodes = await listEpisodes({ publicOnly: true, showId: show.id }); const origin = publicOrigin(req); const cover = show.coverImageUrl ? `<itunes:image href="${escapeXml(show.coverImageUrl)}"/>` : "";
-      const items = episodes.map(episode => `<item><title>${escapeXml(episode.title)}</title><description>${escapeXml(episode.description)}</description><pubDate>${escapeXml(isoDate(episode.publishAt))}</pubDate><guid isPermaLink="false">sqahia-podcast-episode-${episode.id}</guid><enclosure url="${escapeXml(episode.media?.stableUrl?.startsWith("http") ? episode.media.stableUrl : `${origin}${episode.media?.stableUrl || ""}`)}" length="${episode.media?.sizeBytes || 0}" type="audio/mpeg"/><itunes:episodeType>full</itunes:episodeType></item>`).join("");
+      const items = episodes.map(episode => `<item><title>${escapeXml(episode.title)}</title><description>${escapeXml(episode.description)}</description><pubDate>${escapeXml(isoDate(episode.publishAt))}</pubDate><guid isPermaLink="false">sqahia-podcast-episode-${episode.id}</guid><enclosure url="${escapeXml(episode.media?.stableUrl?.startsWith("http") ? episode.media.stableUrl : `${origin}${episode.media?.stableUrl || ""}`)}" length="${episode.media?.sizeBytes || 0}" type="${escapeXml(episode.media?.mimeType || "audio/mpeg")}"/><itunes:episodeType>full</itunes:episodeType></item>`).join("");
       const xml = `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel><title>${escapeXml(show.name)}</title><link>${escapeXml(`${origin}/podcast/show/${show.slug}`)}</link><description>${escapeXml(show.description)}</description>${cover}${items}</channel></rss>`;
       res.set("Content-Type", "application/rss+xml; charset=utf-8").set("Cache-Control", "public, max-age=120").send(xml);
     } catch (e) { sendError(res, e); }
