@@ -81,7 +81,7 @@ async function main() {
     }
     console.log("Export complete:", manifest.counts, "files:", media.length, "output:", OUT);
     if (!argApply) { console.log("Dry run only. No Cloudflare resources were changed. Re-run with --apply to upload to the staging Worker and import D1."); return; }
-    const worker = required("CLOUDFLARE_WORKER_URL").replace(/\\/$/, "");
+    const worker = required("CLOUDFLARE_WORKER_URL").replace(/\/$/, "");
     const password = required("PODCAST_ADMIN_PASSWORD");
     const config = "cloudflare/sair-worker/wrangler.toml";
     execFileSync("npx", ["wrangler@4", "d1", "execute", "sqahia-sair", "--remote", "--file", "cloudflare/sair-worker/schema.sql", "--config", config], { stdio: "inherit" });
