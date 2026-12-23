@@ -30,5 +30,5 @@ export function apiFetch(path: string, options?: RequestInit) {
   if (!["GET", "HEAD", "OPTIONS"].includes(method)) headers.set("X-SQAHIA-Request", "1");
   const token = authToken();
   if (token) headers.set("Authorization", `Bearer ${token}`);
-  return fetch(apiUrl(path), { ...options, headers, credentials: "include" });
+  return fetch(apiUrl(path), { ...options, headers, credentials: "omit" });
 }
