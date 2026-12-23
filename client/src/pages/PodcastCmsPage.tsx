@@ -37,7 +37,7 @@ export default function PodcastCmsPage() {
       while (session.receivedBytes < file.size) {
         const end = Math.min(file.size, session.receivedBytes + session.chunkSize); const chunk = file.slice(session.receivedBytes, end);
         const response = await apiFetch(`/api/podcast/media/resumable/${session.uploadId}/chunk`, { method: "PUT", headers: { "Content-Type": mimeType, "Content-Length": String(chunk.size), "Upload-Offset": String(session.receivedBytes) }, body: chunk, signal: uploadAbortRef.current.signal });
-        const body = await response.json().catch(() => ({})); if (!response.ok) throw new Error(body.error || "チャンクのアップロードに失敗しました");
+        const body = await response.json().catch(() => ({})); if (!response.ok) { if (response.status === 409 && Number.isSafeInteger(Number(body.receivedBytes)) && Number(body.receivedBytes) >= 0 && Number(body.receivedBytes) <= file.size) { session.receivedBytes = Number(body.receivedBytes); localStorage.setItem(resumeKey, JSON.stringify(session)); continue; } throw new Error(body.error || "チャンクのアップロードに失敗しました"); }
         session.receivedBytes = Number(body.receivedBytes); localStorage.setItem(resumeKey, JSON.stringify(session)); setUploadProgress(Math.round(session.receivedBytes / file.size * 100));
       }
       const completed = await json(`/api/podcast/media/resumable/${session.uploadId}/complete`, { method: "POST" }); const saved = await json("/api/podcast/media", { method: "POST", body: JSON.stringify({ ...completed, durationSeconds: null }) });
