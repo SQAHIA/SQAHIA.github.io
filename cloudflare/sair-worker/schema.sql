@@ -32,3 +32,5 @@ CREATE TABLE IF NOT EXISTS podcast_broadcast (
 INSERT OR IGNORE INTO podcast_broadcast(id,status) VALUES(1,'off_air');
 CREATE TABLE IF NOT EXISTS podcast_presence (clientId TEXT PRIMARY KEY,lastSeenAt TEXT NOT NULL);
 CREATE INDEX IF NOT EXISTS idx_podcast_presence_last_seen ON podcast_presence(lastSeenAt);
+
+CREATE TABLE IF NOT EXISTS podcast_login_attempts (ipHash TEXT PRIMARY KEY,count INTEGER NOT NULL,resetAt INTEGER NOT NULL);
