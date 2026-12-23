@@ -68,7 +68,7 @@ async function main() {
     for (const m of media) {
       const size = Number(m.sizeBytes);
       if (!Number.isSafeInteger(size) || size <= 0 || size > MAX) throw new Error("Invalid media size for media id=" + m.id);
-      if (!new RegExp("^public/podcast/[a-f0-9-]+\\\\.(mp3|wav)$","i").test(String(m.storageKey))) throw new Error("Unexpected storage key for media id=" + m.id);
+      if (!new RegExp("^public/podcast/[a-f0-9-]+[.](mp3|wav)$","i").test(String(m.storageKey))) throw new Error("Unexpected storage key for media id=" + m.id);
       if (!["audio/mpeg", "audio/wav", "audio/x-wav"].includes(String(m.mimeType).toLowerCase())) throw new Error("Unsupported media MIME type for media id=" + m.id);
     }
     const manifest = { exportedAt: new Date().toISOString(), counts: { shows: shows.length, media: media.length, episodes: episodes.length }, shows, media, episodes, broadcast: broadcastRows[0] || null };
