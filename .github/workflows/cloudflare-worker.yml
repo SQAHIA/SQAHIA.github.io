@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "cloudflare/sair-worker/**"
+      - "scripts/migrate-podcast-to-cloudflare.ts"
+      - "package.json"
       - ".github/workflows/cloudflare-worker.yml"
   workflow_dispatch:
 
