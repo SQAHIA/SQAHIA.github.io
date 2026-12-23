@@ -9,7 +9,7 @@ const emptyDraft = (): Draft => ({ date: new Date().toLocaleDateString("sv-SE"),
 async function request(path: string, options?: RequestInit) {
   const response = await apiFetch(path, { ...options, headers: { "Content-Type": "application/json", ...(options?.headers || {}) } });
   const body = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(body.error || "EPGの読み込みに失敗しました");
+  if (!response.ok) { const error = new Error(body.error || "EPGの読み込みに失敗しました") as Error & { details?: string[] }; error.details = Array.isArray(body.details) ? body.details : []; throw error; }
   return body;
 }
 
@@ -58,7 +58,7 @@ export default function PodcastEpgEditor() {
   return <section className="cms-panel mt-8">
     <div className="cms-panel-heading"><div><span>06 / S-AIR PROGRAM GUIDE</span><h2>EPG番組表エディター</h2></div><FileText size={19} className="text-[#22d7dc]" /></div>
     <p className="cms-note-inline">番組をフォームから追加するか、TXTを直接編集できます。保存先はPodcast CMSのデータベースです。保存後、S-AIRの番組表に反映されます。</p>
-    <div className="mt-6 grid gap-4 rounded-sm border border-white/10 bg-white/[.025] p-4 md:grid-cols-3">
+    <div className="cms-form mt-6 grid gap-4 rounded-sm border border-white/10 bg-white/[.025] p-4 md:grid-cols-3">
       <label>放送日<input type="date" value={draft.date} onChange={e => setDraft({ ...draft, date: e.target.value })} /></label>
       <div className="grid grid-cols-2 gap-3"><label>開始時刻<input type="time" value={draft.start} onChange={e => setDraft({ ...draft, start: e.target.value })} /></label><label>終了時刻<input type="time" value={draft.end} onChange={e => setDraft({ ...draft, end: e.target.value })} /></label></div>
       <label>番組名<input value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })} placeholder="番組タイトル" /></label>
