@@ -135,7 +135,7 @@ export async function ensurePodcastSchema() {
   `);
   await pool.execute(
     "INSERT IGNORE INTO podcast_epg (id, content) VALUES (1, ?)",
-    ["# S-AIR EPG v1\\n# DATE|START|END|TITLE|DESCRIPTION|GENRE\\n# 2026-12-24|07:00|07:30|番組名|番組の説明|GENRE"],
+    ["# S-AIR EPG v1\n# 1行につき1番組を記述します。\n# DATE|START|END|TITLE|DESCRIPTION|GENRE\n# 日付: YYYY-MM-DD / 時刻: HH:MM"],
   );
   await pool.query(`
     CREATE TABLE IF NOT EXISTS podcast_presence (
