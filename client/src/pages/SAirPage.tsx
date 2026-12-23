@@ -38,6 +38,18 @@ export default function SAirPage() {
         if (!response.ok) return;
         const value = await response.json() as Broadcast;
         if (!active) return;
+
+        // Ignore one isolated off-air snapshot while a broadcast is active.
+        // A transient/stale API read must not make the player disappear;
+        // two consecutive off-air snapshots are required to stop the UI.
+        if (value.status === "off_air" && stableBroadcastRef.current?.status === "on_air") {
+          offAirPollsRef.current += 1;
+          if (offAirPollsRef.current < 2) return;
+        } else if (value.status === "on_air") {
+          offAirPollsRef.current = 0;
+        }
+
+        stableBroadcastRef.current = value;
         setBroadcast(value);
         if (Number.isFinite(value.serverUnixMs)) {
           setClockOffsetMs(value.serverUnixMs - Math.round((sent + Date.now()) / 2));
