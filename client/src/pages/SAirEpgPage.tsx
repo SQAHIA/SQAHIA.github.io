@@ -25,7 +25,7 @@ function parseEpg(text: string): Program[] {
     const fields = line.split("|").map(value => value.trim());
     if (fields.length < 5) continue;
     const [date, start, end, title, description = "", genre = ""] = fields;
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(start) || !/^\d{2}:\d{2}$/.test(end) || !title) continue;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}(?::\d{2})?$/.test(start) || !/^\d{2}:\d{2}(?::\d{2})?$/.test(end) || !title) continue;
     programs.push({ date, start, end, title, description, genre });
   }
   return programs.sort((a, b) => a.date.localeCompare(b.date) || a.start.localeCompare(b.start));
