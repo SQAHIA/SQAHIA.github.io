@@ -23,25 +23,54 @@ export default function SAirPage() {
   const offAirPollsRef = useRef(0);
   useEffect(() => {
     let active = true;
+    let refreshing = false;
     const id = clientId();
-    const apply = (value: Broadcast | null, receivedAt: number) => {
-      if (!active || !value) return;
-      if (value.status === "off_air" && stableBroadcastRef.current?.status === "on_air") {
-        offAirPollsRef.current += 1;
-        if (offAirPollsRef.current < 2) return;
-      } else if (value.status === "on_air") {
-        offAirPollsRef.current = 0;
+
+    // Only the broadcast GET response may update the on-air state.
+    // Presence heartbeats update listener counts on the server, but their
+    // response must not overwrite a newer broadcast snapshot.
+    const refresh = async () => {
+      if (!active || refreshing) return;
+      refreshing = true;
+      const sent = Date.now();
+      try {
+        const response = await apiFetch("/api/podcast/broadcast", { cache: "no-store" });
+        if (!response.ok) return;
+        const value = await response.json() as Broadcast;
+        if (!active) return;
+        setBroadcast(value);
+        if (Number.isFinite(value.serverUnixMs)) {
+          setClockOffsetMs(value.serverUnixMs - Math.round((sent + Date.now()) / 2));
+        }
+      } catch {
+        // Keep the last known broadcast state during transient network errors.
+      } finally {
+        refreshing = false;
       }
-      stableBroadcastRef.current = value;
-      setBroadcast(value);
-      if (Number.isFinite(value.serverUnixMs)) setClockOffsetMs(value.serverUnixMs - receivedAt);
     };
-    const refresh = () => { const sent = Date.now(); apiFetch("/api/podcast/broadcast", { cache: "no-store" }).then(r => r.ok ? r.json() : null).then(value => apply(value, Math.round((sent + Date.now()) / 2))).catch(() => undefined); };
-    const presence = () => { const sent = Date.now(); return apiFetch("/api/podcast/presence", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ clientId: id }) }).then(r => r.ok ? r.json() : null).then(value => apply(value, Math.round((sent + Date.now()) / 2))).catch(() => undefined); };
-    refresh(); presence();
-    const timer = window.setInterval(refresh, 4000);
-    const heartbeat = window.setInterval(presence, 10000);
-    return () => { active = false; window.clearInterval(timer); window.clearInterval(heartbeat); };
+
+    const presence = async () => {
+      if (!active) return;
+      try {
+        await apiFetch("/api/podcast/presence", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ clientId: id }),
+        });
+      } catch {
+        // Presence is best-effort and must not change playback state.
+      }
+    };
+
+    void refresh();
+    void presence();
+    const timer = window.setInterval(() => void refresh(), 4000);
+    const heartbeat = window.setInterval(() => void presence(), 10000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.clearInterval(heartbeat);
+    };
   }, []);
   const live = broadcast?.status === "on_air" ? broadcast.episode : null;
   return <div className="min-h-screen bg-[#070d18] text-white selection:bg-[#22d7dc] selection:text-[#07101c]">
