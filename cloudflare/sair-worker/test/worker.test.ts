@@ -69,6 +69,60 @@ assert.match(await (await call("/api/podcast/rss/" + show.slug)).text(), /enclos
 token = (await (await post("/api/auth/password-login", { password: "test-password" })).json() as any).token;
 assert.equal((await post("/api/podcast/epg", { content: "# S-AIR EPG v1\n2026-12-25|10:00|11:00|A|B|C" }, "PUT")).status, 200);
 assert.equal((await post("/api/podcast/epg", { content: "bad" }, "PUT")).status, 400);
+// 分割アップロードと、境界をまたぐ再生
+const PART = 95 * 1024 * 1024, total = PART + 10;
+const assets = new Map<string, Uint8Array>();
+const mocked = globalThis.fetch;
+globalThis.fetch = (async (input: any, init: any = {}) => {
+  const url = String(input);
+  if (url.startsWith("https://uploads.github.com/")) { const data = new Uint8Array(await new Response(init.body).arrayBuffer()); assets.set(new URL(url).searchParams.get("name")!, data); return new Response(JSON.stringify({ id: assets.size, size: data.length }), { status: 201 }); }
+  const data = assets.get(url.split("/").pop()!);
+  if (!data) return mocked(input, init);
+  const range = init.headers?.Range;
+  if (!range) return new Response(data);
+  const [a, b] = range.slice(6).split("-").map(Number);
+  return new Response(data.slice(a, b + 1), { status: 206 });
+}) as typeof fetch;
+assert.equal((await post("/api/podcast/media/multipart", { name: "b.mp3", mimeType: "audio/mpeg", size: 1_990_000_001 })).status, 413);
+const big = await (await post("/api/podcast/media/multipart", { name: "b.mp3", mimeType: "audio/mpeg", size: total })).json() as any;
+assert.equal(big.partCount, 2);
+const putPart = (n: number, data: Uint8Array) => call(`/api/podcast/media/multipart/${big.uploadId}/${n}`, { method: "PUT", headers: { "Content-Type": "audio/mpeg", "Content-Length": String(data.length) }, body: data });
+assert.equal((await post(`/api/podcast/media/multipart/${big.uploadId}/complete`, {})).status, 409);
+assert.equal((await putPart(0, new Uint8Array(PART).fill(1))).status, 200);
+assert.equal((await putPart(1, new Uint8Array(10).fill(2))).status, 200);
+const bigMedia = await (await post(`/api/podcast/media/multipart/${big.uploadId}/complete`, {})).json() as any;
+assert.equal(bigMedia.sizeBytes, total);
+const across = await call(bigMedia.stableUrl, { headers: { Range: `bytes=${PART - 2}-${PART + 1}` } });
+assert.equal(across.status, 206);
+assert.deepEqual(new Uint8Array(await across.arrayBuffer()), new Uint8Array([1, 1, 2, 2]));
+assert.equal((await (await call(bigMedia.stableUrl)).arrayBuffer()).byteLength, total);
+assert.equal((await call(bigMedia.stableUrl, { method: "HEAD" })).headers.get("Content-Length"), String(total));
+
 env.GITHUB_TOKEN = "";
 assert.equal((await upload()).status, 503);
+// 認証の強化
+env.GITHUB_TOKEN = "dummy";
+const login = (password: string, extra: object = {}) => post("/api/auth/password-login", { password, ...extra });
+token = "";
+token = (await (await login("test-password")).json() as any).token;
+assert.equal((await call("/api/podcast/dashboard")).status, 200);
+await post("/api/auth/logout", {});
+assert.equal((await call("/api/podcast/dashboard")).status, 401, "ログアウトしたトークンは使えない");
+token = (await (await login("test-password")).json() as any).token;
+env.PODCAST_ADMIN_PASSWORD = "changed-password";
+assert.equal((await call("/api/podcast/dashboard")).status, 401, "パスワード変更で失効する");
+env.PODCAST_ADMIN_PASSWORD = "test-password";
+token = "";
+const burst = await Promise.all(Array.from({ length: 30 }, () => login("wrong")));
+assert.equal(burst.filter(x => x.status === 401).length, 5, "同時送信でも5回まで");
+assert.equal((await login("test-password")).status, 429);
+db.exec("DELETE FROM podcast_login_attempts");
+env.RECAPTCHA_SITE_KEY = "site"; env.RECAPTCHA_SECRET_KEY = "secret";
+const previous = globalThis.fetch;
+globalThis.fetch = (async (input: any, init: any) => String(input).includes("siteverify")
+  ? new Response(JSON.stringify({ success: init.body.get("response") !== "bad", hostname: init.body.get("response") === "other" ? "evil.example" : "sqahia.github.io" }))
+  : previous(input, init)) as typeof fetch;
+assert.equal((await (await call("/api/auth/config")).json() as any).recaptchaSiteKey, "site");
+for (const recaptchaToken of ["", "bad", "other"]) assert.equal((await login("test-password", { recaptchaToken })).status, 400);
+assert.equal((await login("test-password", { recaptchaToken: "good" })).status, 200);
 console.log("Worker tests: OK");
