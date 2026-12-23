@@ -1,7 +1,7 @@
 import mysql from "mysql2/promise";
-import { createWriteStream, createReadStream } from "node:fs";
-import { mkdir, readFile, writeFile, stat } from "node:fs/promises";
-import { dirname, join, resolve } from "node:path";
+import { createWriteStream } from "node:fs";
+import { mkdir, writeFile, stat } from "node:fs/promises";
+import { join, resolve } from "node:path";
 import { pipeline } from "node:stream/promises";
 import { Readable, Transform } from "node:stream";
 import { execFileSync } from "node:child_process";
@@ -56,7 +56,7 @@ async function uploadToWorker(base: string, cookie: string, media: Row, filePath
 }
 async function main() {
   await mkdir(OUT, { recursive: true });
-  const db = await mysql.createConnection({ uri: required("DATABASE_URL"), connectTimeout: 15000 });
+  const db = await mysql.createConnection({ uri: required("DATABASE_URL"), connectTimeout: 15000, dateStrings: true });
   try {
     const [shows] = await db.query<Row[]>("SELECT * FROM podcast_shows ORDER BY id");
     const [media] = await db.query<Row[]>("SELECT * FROM podcast_media ORDER BY id");
@@ -68,7 +68,7 @@ async function main() {
     for (const m of media) {
       const size = Number(m.sizeBytes);
       if (!Number.isSafeInteger(size) || size <= 0 || size > MAX) throw new Error("Invalid media size for media id=" + m.id);
-      if (!/^public\\/podcast\\/[a-f0-9-]+\\.(mp3|wav)$/i.test(String(m.storageKey))) throw new Error("Unexpected storage key for media id=" + m.id);
+      if (!new RegExp("^public/podcast/[a-f0-9-]+\\\\.(mp3|wav)$","i").test(String(m.storageKey))) throw new Error("Unexpected storage key for media id=" + m.id);
       if (!["audio/mpeg", "audio/wav", "audio/x-wav"].includes(String(m.mimeType).toLowerCase())) throw new Error("Unsupported media MIME type for media id=" + m.id);
     }
     const manifest = { exportedAt: new Date().toISOString(), counts: { shows: shows.length, media: media.length, episodes: episodes.length }, shows, media, episodes, broadcast: broadcastRows[0] || null };
