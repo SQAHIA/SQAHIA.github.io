@@ -10,6 +10,7 @@ import CorporatePage from "./pages/CorporatePage";
 import Home from "./pages/Home";
 import RoadToCorporation from "./pages/RoadToCorporation";
 import SAirPage from "./pages/SAirPage";
+import SAirEpgPage from "./pages/SAirEpgPage";
 import TBLForum from "./pages/TBLForum";
 import PodcastPublicPage from "./pages/PodcastPublicPage";
 import PodcastCmsPage from "./pages/PodcastCmsPage";
@@ -22,6 +23,7 @@ function Router() {
       <Route path="/forum" component={RoadToCorporation} />
       <Route path="/road-to-incorporation" component={RoadToCorporation} />
       <Route path="/s-air" component={SAirPage} />
+      <Route path="/s-air/epg" component={SAirEpgPage} />
       <Route path="/podcast" component={() => <PodcastPublicPage />} />
       <Route path="/podcast/show/:slug" component={({ params }) => <PodcastPublicPage slug={params.slug} />} />
       <Route path="/podcast-cms" component={PodcastCmsPage} />

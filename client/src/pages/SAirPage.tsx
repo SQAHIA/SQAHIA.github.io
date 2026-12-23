@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import PodcastPlayer, { type PodcastEpisode } from "@/components/PodcastPlayer";
 import { apiFetch } from "@/lib/api";
 
-const topLinks = [["ABOUT", "/about"], ["BUSINESS", "/business"], ["PRODUCTS", "/products"], ["TECH", "/technology"], ["RESEARCH", "/research"], ["QA", "/qa-security"], ["DOWNLOADS", "/downloads"]];
+const topLinks = [["S-AIR EPG", "/s-air/epg"], ["ABOUT", "/about"], ["BUSINESS", "/business"], ["PRODUCTS", "/products"], ["TECH", "/technology"], ["RESEARCH", "/research"], ["QA", "/qa-security"], ["DOWNLOADS", "/downloads"]];
 type Broadcast = { status: "off_air" | "on_air"; episodeId: number | null; startedAt: string | null; startedAtUnixMs: number | null; serverUnixMs: number; listeners: number; episode: PodcastEpisode | null };
 
 function clientId() {
