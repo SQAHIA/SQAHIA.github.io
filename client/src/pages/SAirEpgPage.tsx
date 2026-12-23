@@ -60,9 +60,16 @@ export default function SAirEpgPage() {
         if (!response.ok) throw new Error(`Static EPG fallback could not be loaded (${response.status})`);
         return response.text();
       }))
-      .then(content => {
+      .then(async content => {
+        const apiPrograms = parseEpg(content);
+        if (apiPrograms.length > 0) return apiPrograms;
+        const fallback = await fetch("/s-air/epg.txt", { cache: "no-store" });
+        if (!fallback.ok) throw new Error(`Static EPG fallback could not be loaded (${fallback.status})`);
+        return parseEpg(await fallback.text());
+      })
+      .then(parsed => {
         if (!active) return;
-        setPrograms(parseEpg(content));
+        setPrograms(parsed);
         setLoadState("ready");
       })
       .catch(() => {
