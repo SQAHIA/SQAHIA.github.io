@@ -1,0 +1,22 @@
+name: Validate S-AIR Cloudflare Worker
+
+on:
+  pull_request:
+    paths:
+      - "cloudflare/sair-worker/**"
+      - ".github/workflows/cloudflare-worker.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  worker-dry-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Bundle Worker without deploying
+        run: npx --yes wrangler@4 deploy --dry-run --outdir /tmp/sair-worker-build --config cloudflare/sair-worker/wrangler.toml
