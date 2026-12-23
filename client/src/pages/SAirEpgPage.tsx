@@ -1,4 +1,5 @@
 import { ArrowLeft, ArrowRight, CalendarDays, Clock3, Radio } from "lucide-react";
+import { apiFetch } from "@/lib/api";
 import { useEffect, useMemo, useState } from "react";
 
 type Program = { date: string; start: string; end: string; title: string; description: string; genre: string };
@@ -50,11 +51,15 @@ export default function SAirEpgPage() {
 
   useEffect(() => {
     let active = true;
-    fetch("/s-air/epg.txt", { cache: "no-store" })
+    apiFetch("/api/podcast/epg.txt", { cache: "no-store" })
       .then(response => {
         if (!response.ok) throw new Error(`EPG text could not be loaded (${response.status})`);
         return response.text();
       })
+      .catch(() => fetch("/s-air/epg.txt", { cache: "no-store" }).then(response => {
+        if (!response.ok) throw new Error(`Static EPG fallback could not be loaded (${response.status})`);
+        return response.text();
+      }))
       .then(content => {
         if (!active) return;
         setPrograms(parseEpg(content));
