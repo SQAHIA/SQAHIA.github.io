@@ -1,4 +1,4 @@
-name = "sqahia-sair-api"
+name = "sqahia-sair-api-staging"
 main = "src/index.ts"
 compatibility_date = "2026-12-23"
 
