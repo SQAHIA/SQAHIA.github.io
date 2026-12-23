@@ -127,6 +127,17 @@ export async function ensurePodcastSchema() {
   `);
   await pool.query(`INSERT IGNORE INTO podcast_broadcast (id, status) VALUES (1, 'off_air')`);
   await pool.query(`
+    CREATE TABLE IF NOT EXISTS podcast_epg (
+      id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
+      content LONGTEXT NOT NULL,
+      updatedAt DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+  `);
+  await pool.execute(
+    "INSERT IGNORE INTO podcast_epg (id, content) VALUES (1, ?)",
+    ["# S-AIR EPG v1\\n# DATE|START|END|TITLE|DESCRIPTION|GENRE\\n# 2026-12-24|07:00|07:30|番組名|番組の説明|GENRE"],
+  );
+  await pool.query(`
     CREATE TABLE IF NOT EXISTS podcast_presence (
       clientId VARCHAR(80) NOT NULL PRIMARY KEY,
       lastSeenAt DATETIME(3) NOT NULL,
@@ -320,6 +331,19 @@ export async function stopBroadcast() {
 export async function touchPodcastPresence(clientId: string) {
   await getPodcastPool().execute("INSERT INTO podcast_presence (clientId, lastSeenAt) VALUES (?, UTC_TIMESTAMP(3)) ON DUPLICATE KEY UPDATE lastSeenAt=UTC_TIMESTAMP(3)", [clientId]);
   return getBroadcast();
+}
+
+export async function getEpgText() {
+  const [rows] = await getPodcastPool().query<RowDataPacket[]>("SELECT content FROM podcast_epg WHERE id=1 LIMIT 1");
+  return typeof rows[0]?.content === "string" ? rows[0].content : "# S-AIR EPG v1\\n# DATE|START|END|TITLE|DESCRIPTION|GENRE";
+}
+
+export async function saveEpgText(content: string) {
+  await getPodcastPool().execute(
+    "INSERT INTO podcast_epg (id, content) VALUES (1, ?) ON DUPLICATE KEY UPDATE content=VALUES(content)",
+    [content],
+  );
+  return getEpgText();
 }
 
 export { slugify };
