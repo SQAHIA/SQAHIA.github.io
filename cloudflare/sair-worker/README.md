@@ -11,9 +11,9 @@ This is an isolated migration target. It does not replace the current Express/My
 ## Status
 Implemented in this foundation: Worker routing, allowlisted CORS, signed password sessions, D1-backed show/episode CRUD, public catalog, broadcast state, listener presence, RSS generation, and R2 object reads.
 
-Deliberately not implemented: audio upload/presigning and resumable multipart upload. The existing server accepts files up to 20 GiB; a safe R2 multipart implementation and frontend protocol change are required before replacement. Upload endpoints must return 501 until then, never fake success.
+Resumable audio upload is implemented with R2 multipart uploads. The CMS uploads sequential 16 MiB chunks, records the R2 upload ID and completed part ETags in D1, validates the final object in R2, and preserves the existing 20 GiB application limit. A single-request presigned PUT is deliberately rejected because Cloudflare Free Workers have a 100 MB inbound request-body limit. Abandoned multipart uploads are automatically cleaned up by R2 after its documented retention period.
 
-Not implemented: importing existing MySQL rows or Manus-managed media. No production API URL, Pages deployment, or cutover changes are made.
+Not implemented: importing existing MySQL rows or copying Manus-managed media. No production API URL, Pages deployment, or cutover changes are made.
 
 ## Setup
 1. Create a new D1 database and R2 bucket.
@@ -22,4 +22,4 @@ Not implemented: importing existing MySQL rows or Manus-managed media. No produc
 4. Set PODCAST_ADMIN_PASSWORD and PODCAST_SESSION_SECRET using Wrangler secrets. Use a random session secret of at least 32 bytes.
 5. Deploy only to a staging Worker URL. Do not change GitHub Pages VITE_API_BASE_URL yet.
 
-The browser must send X-SQAHIA-Request: 1 on state-changing requests. Session cookies require HTTPS and credentialed cross-site requests. Existing Manus media URLs must not be rewritten until every object has been copied and verified.
+The browser must send X-SQAHIA-Request: 1 on state-changing requests. Session cookies require HTTPS and credentialed cross-site requests. Audio chunks are 16 MiB; every non-final R2 part exceeds the 5 MiB minimum. The Cloudflare Free Worker ingress limit is 100 MB per request, so chunks remain well below it. Existing Manus media URLs must not be rewritten until every object has been copied and verified.
