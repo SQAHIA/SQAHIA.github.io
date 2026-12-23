@@ -12,7 +12,7 @@ const CHUNK = 16 * 1024 * 1024;
 const MAX = 20 * 1024 * 1024 * 1024;
 const argApply = process.argv.includes("--apply");
 const required = (name: string) => { const value = process.env[name]; if (!value) throw new Error(name + " is required"); return value; };
-const sql = (v: unknown): string => v == null ? "NULL" : typeof v === "number" ? String(v) : "'" + String(v).replace(/\\/g, "\\\\").replace(/'/g, "''").replace(/\0/g, "") + "'";
+const sql = (v: unknown): string => v == null ? "NULL" : typeof v === "number" ? String(v) : "'" + String(v).replace(/'/g, "''").replace(/\0/g, "") + "'";
 const date = (v: unknown) => v == null ? null : new Date(String(v).replace(" ", "T") + (String(v).includes("Z") ? "" : "Z")).toISOString();
 const api = async (base: string, path: string, cookie: string, method = "POST", body?: unknown, headers: Record<string,string> = {}) => {
   const response = await fetch(new URL(path, base), { method, headers: { Cookie: cookie, "X-SQAHIA-Request": "1", ...(body === undefined ? {} : { "Content-Type": "application/json" }), ...headers }, body: body === undefined ? undefined : JSON.stringify(body) });
@@ -83,6 +83,8 @@ async function main() {
     if (!argApply) { console.log("Dry run only. No Cloudflare resources were changed. Re-run with --apply to upload to the staging Worker and import D1."); return; }
     const worker = required("CLOUDFLARE_WORKER_URL").replace(/\\/$/, "");
     const password = required("PODCAST_ADMIN_PASSWORD");
+    const config = "cloudflare/sair-worker/wrangler.toml";
+    execFileSync("npx", ["wrangler@4", "d1", "execute", "sqahia-sair", "--remote", "--file", "cloudflare/sair-worker/schema.sql", "--config", config], { stdio: "inherit" });
     const login = await fetch(new URL("/api/auth/password-login", worker), { method: "POST", headers: { "Content-Type": "application/json", "X-SQAHIA-Request": "1" }, body: JSON.stringify({ password }) });
     if (!login.ok) throw new Error("Staging Worker login failed (" + login.status + ")");
     const setCookie = login.headers.get("set-cookie"); if (!setCookie) throw new Error("Staging Worker did not issue a session cookie");
@@ -102,8 +104,8 @@ async function main() {
     }
     statements.push("UPDATE podcast_broadcast SET episodeId=NULL,status='off_air',startedAt=NULL,updatedAt=datetime('now') WHERE id=1;");
     statements.push("COMMIT;");
-    const sqlPath = join(OUT, "import-d1.sql"); await writeFile(sqlPath, statements.join("\\n") + "\\n", "utf8");
-    const config = "cloudflare/sair-worker/wrangler.toml";
+    const sqlPath = join(OUT, "import-d1.sql"); await writeFile(sqlPath, statements.join("\n") + "\n", "utf8");
+
     execFileSync("npx", ["wrangler@4", "d1", "execute", "sqahia-sair", "--remote", "--file", sqlPath, "--config", config], { stdio: "inherit" });
     console.log("D1 import complete. Shows and episodes were imported; broadcast was intentionally reset to off_air.");
   } finally { await db.end(); }
