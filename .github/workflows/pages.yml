@@ -1,4 +1,5 @@
 name: Deploy SQAHIA Digital to GitHub Pages
+run-name: Publish main to GitHub Pages
 
 on:
   push:
