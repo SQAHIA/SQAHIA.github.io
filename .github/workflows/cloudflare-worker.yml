@@ -20,3 +20,5 @@ jobs:
           node-version: 22
       - name: Bundle Worker without deploying
         run: npx --yes wrangler@4 deploy --dry-run --outdir /tmp/sair-worker-build --config cloudflare/sair-worker/wrangler.toml
+      - name: Bundle migration runner without executing it
+        run: npx --yes esbuild@0.25.0 scripts/migrate-podcast-to-cloudflare.ts --bundle --platform=node --packages=external --format=esm --outfile=/tmp/sair-migration-runner.mjs
