@@ -96,14 +96,13 @@ async function main() {
       if (!Number.isSafeInteger(Number(saved.id))) throw new Error("Worker did not return a media ID for source media " + m.id);
       mediaMap.set(Number(m.id), Number(saved.id));
     }
-    const statements = ["PRAGMA foreign_keys=ON;", "BEGIN TRANSACTION;"];
+    const statements: string[] = [];
     for (const s of shows) statements.push("INSERT INTO podcast_shows(id,slug,name,description,coverImageUrl,category,creator,status,createdAt,updatedAt) VALUES(" + [s.id,s.slug,s.name,s.description,s.coverImageUrl,s.category,s.creator,s.status,date(s.createdAt),date(s.updatedAt)].map(sql).join(",") + ");");
     for (const e of episodes) {
       const mapped = mediaMap.get(Number(e.mediaId)); if (!mapped) throw new Error("Missing migrated media mapping for episode " + e.id);
       statements.push("INSERT INTO podcast_episodes(id,showId,title,description,episodeNumber,category,thumbnailUrl,mediaId,publishAt,status,playCount,createdAt,updatedAt) VALUES(" + [e.id,e.showId,e.title,e.description,e.episodeNumber,e.category,e.thumbnailUrl,mapped,date(e.publishAt),e.status,e.playCount,date(e.createdAt),date(e.updatedAt)].map(sql).join(",") + ");");
     }
     statements.push("UPDATE podcast_broadcast SET episodeId=NULL,status='off_air',startedAt=NULL,updatedAt=datetime('now') WHERE id=1;");
-    statements.push("COMMIT;");
     const sqlPath = join(OUT, "import-d1.sql"); await writeFile(sqlPath, statements.join("\n") + "\n", "utf8");
 
     execFileSync("npx", ["wrangler@4", "d1", "execute", "sqahia-sair", "--remote", "--file", sqlPath, "--config", config], { stdio: "inherit" });
