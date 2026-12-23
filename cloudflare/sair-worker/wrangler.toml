@@ -1,0 +1,17 @@
+name = "sqahia-sair-api-staging"
+main = "src/index.ts"
+compatibility_date = "2026-12-23"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sqahia-sair"
+database_id = "890bc70b-0e5a-4f88-90cf-e08520b78017"
+
+
+[vars]
+ALLOWED_ORIGINS = "https://sqahia.github.io"
+PUBLIC_SITE_ORIGIN = "https://sqahia.github.io"
+GITHUB_REPO = "SQAHIA/SQAHIA.github.io"
+GITHUB_RELEASE_TAG = "sair-audio"
+
+# Set secrets with wrangler secret put; never commit secrets.

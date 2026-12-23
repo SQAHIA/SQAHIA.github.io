@@ -1,0 +1,26 @@
+name: Validate S-AIR Cloudflare Worker
+
+on:
+  pull_request:
+    paths:
+      - "cloudflare/sair-worker/**"
+      - "scripts/migrate-podcast-to-cloudflare.ts"
+      - "package.json"
+      - ".github/workflows/cloudflare-worker.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  worker-dry-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Bundle Worker without deploying
+        run: npx --yes wrangler@4 deploy --dry-run --outdir /tmp/sair-worker-build --config cloudflare/sair-worker/wrangler.toml
+      - name: Bundle migration runner without executing it
+        run: npx --yes esbuild@0.25.0 scripts/migrate-podcast-to-cloudflare.ts --bundle --platform=node --packages=external --format=esm --outfile=/tmp/sair-migration-runner.mjs
