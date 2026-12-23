@@ -7,9 +7,6 @@ binding = "DB"
 database_name = "sqahia-sair"
 database_id = "890bc70b-0e5a-4f88-90cf-e08520b78017"
 
-[[r2_buckets]]
-binding = "AUDIO"
-bucket_name = "sqahia-sair-audio"
 
 [vars]
 ALLOWED_ORIGINS = "https://sqahia.github.io"
