@@ -34,3 +34,15 @@ CREATE TABLE IF NOT EXISTS podcast_presence (clientId TEXT PRIMARY KEY,lastSeenA
 CREATE INDEX IF NOT EXISTS idx_podcast_presence_last_seen ON podcast_presence(lastSeenAt);
 
 CREATE TABLE IF NOT EXISTS podcast_login_attempts (ipHash TEXT PRIMARY KEY,count INTEGER NOT NULL,resetAt INTEGER NOT NULL);
+
+CREATE TABLE IF NOT EXISTS podcast_uploads (
+ uploadId TEXT PRIMARY KEY,
+ storageKey TEXT NOT NULL UNIQUE,
+ originalName TEXT NOT NULL,
+ mimeType TEXT NOT NULL,
+ sizeBytes INTEGER NOT NULL CHECK(sizeBytes>0 AND sizeBytes<=21474836480),
+ receivedBytes INTEGER NOT NULL DEFAULT 0 CHECK(receivedBytes>=0),
+ partsJson TEXT NOT NULL DEFAULT '[]',
+ createdAt TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ','now'))
+);
+CREATE INDEX IF NOT EXISTS idx_podcast_uploads_created ON podcast_uploads(createdAt);
