@@ -15,5 +15,8 @@ export function mediaUrl(path: string) {
 }
 
 export function apiFetch(path: string, options?: RequestInit) {
-  return fetch(apiUrl(path), { ...options, credentials: "include" });
+  const method = (options?.method || "GET").toUpperCase();
+  const headers = new Headers(options?.headers || {});
+  if (!["GET", "HEAD", "OPTIONS"].includes(method)) headers.set("X-SQAHIA-Request", "1");
+  return fetch(apiUrl(path), { ...options, headers, credentials: "include" });
 }

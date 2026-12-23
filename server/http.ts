@@ -1,7 +1,5 @@
 import type { Express, Request, Response, NextFunction } from "express";
 
-const previewOriginPattern = /^https:\/\/(?:[a-z0-9-]+\.)*(?:manus\.computer|manuspre\.computer|manus-asia\.computer|manusvm\.computer)$/i;
-
 function allowedOrigins() {
   return new Set([
     "https://sqahia.github.io",
@@ -12,23 +10,29 @@ function allowedOrigins() {
 }
 
 function isAllowedOrigin(origin: string) {
-  return allowedOrigins().has(origin) || previewOriginPattern.test(origin);
+  return allowedOrigins().has(origin);
 }
 
 export function registerPodcastCors(app: Express) {
   app.set("trust proxy", true);
   app.use((req: Request, res: Response, next: NextFunction) => {
     const origin = req.headers.origin;
+    if (origin && !isAllowedOrigin(origin)) {
+      return res.status(403).json({ error: "この接続元からのAPIアクセスは許可されていません" });
+    }
     if (origin && isAllowedOrigin(origin)) {
       res.setHeader("Access-Control-Allow-Origin", origin);
       res.setHeader("Access-Control-Allow-Credentials", "true");
       res.setHeader("Access-Control-Allow-Methods", "GET,POST,PATCH,PUT,DELETE,OPTIONS");
-      res.setHeader("Access-Control-Allow-Headers", "Content-Type, Upload-Offset, Authorization");
+      res.setHeader("Access-Control-Allow-Headers", "Content-Type, Upload-Offset, Authorization, X-SQAHIA-Request");
       res.setHeader("Access-Control-Expose-Headers", "Content-Length, Content-Range");
       res.setHeader("Vary", "Origin");
     }
     if (req.method === "OPTIONS") {
       return origin && isAllowedOrigin(origin) ? res.sendStatus(204) : res.sendStatus(403);
+    }
+    if (!["GET", "HEAD"].includes(req.method) && req.headers["x-sqahia-request"] !== "1") {
+      return res.status(403).json({ error: "リクエスト検証ヘッダーがありません" });
     }
     next();
   });
