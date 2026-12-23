@@ -2,7 +2,7 @@ import type { Express, Request, Response } from "express";
 import { createReadStream, createWriteStream } from "node:fs";
 import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { createMedia, createEpisode, createShow, getBroadcast, getDashboard, getEpisodeById, getMediaById, getShowById, getShowBySlug, incrementPlayCount, listEpisodes, listShows, archiveEpisode, archiveShow, startBroadcast, stopBroadcast, touchPodcastPresence, updateEpisode, updateShow, type EpisodeStatus, type ShowStatus } from "./podcast-db";
+import { createMedia, createEpisode, createShow, getBroadcast, getDashboard, getEpisodeById, getMediaById, getShowById, getShowBySlug, incrementPlayCount, listEpisodes, listShows, archiveEpisode, archiveShow, getEpgText, saveEpgText, startBroadcast, stopBroadcast, touchPodcastPresence, updateEpisode, updateShow, type EpisodeStatus, type ShowStatus } from "./podcast-db";
 import { requireAdmin } from "./podcast-auth";
 
 const MAX_AUDIO_BYTES = 20 * 1_073_741_824;
@@ -40,6 +40,35 @@ async function storagePresign(storageKey: string) {
 
 export function registerPodcastApi(app: Express) {
   app.get("/api/podcast/health", (_req, res) => res.json({ ok: true, databaseConfigured: Boolean(process.env.DATABASE_URL), storageConfigured: Boolean(process.env.MANUS_API_URL && process.env.MANUS_API_KEY) }));
+  app.get("/api/podcast/epg.txt", async (_req, res) => {
+    try {
+      res.type("text/plain; charset=utf-8").set("Cache-Control", "no-store").send(await getEpgText());
+    } catch (e) { sendError(res, e); }
+  });
+  app.get("/api/podcast/epg", requireAdmin, async (_req, res) => {
+    try { res.json({ content: await getEpgText() }); } catch (e) { sendError(res, e); }
+  });
+  app.put("/api/podcast/epg", requireAdmin, async (req, res) => {
+    try {
+      const content = typeof req.body?.content === "string" ? req.body.content.replace(/^\uFEFF/, "") : null;
+      if (content === null) return res.status(400).json({ error: "TXT本文が必要です" });
+      if (Buffer.byteLength(content, "utf8") > 1_000_000) return res.status(413).json({ error: "TXTは1MB以下にしてください" });
+      const errors: string[] = [];
+      for (const [index, raw] of content.split(/\r?\n/).entries()) {
+        const line = raw.trim();
+        if (!line || line.startsWith("#")) continue;
+        const fields = line.split("|");
+        if (fields.length !== 6) { errors.push(`${index + 1}行目: 6項目を | で区切ってください`); continue; }
+        const [date, start, end, title] = fields.map(value => value.trim());
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`))) errors.push(`${index + 1}行目: 日付はYYYY-MM-DDで指定してください`);
+        if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(start) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(end)) errors.push(`${index + 1}行目: 時刻は00:00〜23:59で指定してください`);
+        if (!title) errors.push(`${index + 1}行目: 番組名が必要です`);
+      }
+      if (errors.length) return res.status(400).json({ error: "TXTの形式を確認してください", details: errors.slice(0, 20) });
+      res.json({ content: await saveEpgText(content), saved: true });
+    } catch (e) { sendError(res, e); }
+  });
+
 
   app.get("/api/podcast/dashboard", requireAdmin, async (_req, res) => { try { res.json(await getDashboard()); } catch (e) { sendError(res, e); } });
   app.get("/api/podcast/shows", requireAdmin, async (_req, res) => { try { res.json(await listShows()); } catch (e) { sendError(res, e); } });
