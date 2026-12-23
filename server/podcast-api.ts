@@ -59,7 +59,7 @@ export function registerPodcastApi(app: Express) {
         if (!line || line.startsWith("#")) continue;
         const fields = line.split("|");
         if (fields.length !== 6) { errors.push(`${index + 1}行目: 6項目を | で区切ってください`); continue; }
-        const [date, start, end, title] = fields.map(value => value.trim());
+        const [date, start, end, title] = fields.map((value: string) => value.trim());
         if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || Number.isNaN(Date.parse(`${date}T00:00:00Z`))) errors.push(`${index + 1}行目: 日付はYYYY-MM-DDで指定してください`);
         if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(start) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(end)) errors.push(`${index + 1}行目: 時刻は00:00〜23:59で指定してください`);
         if (!title) errors.push(`${index + 1}行目: 番組名が必要です`);
