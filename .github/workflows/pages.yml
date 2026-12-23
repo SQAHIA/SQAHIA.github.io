@@ -37,7 +37,7 @@ jobs:
       - name: Build static site
         run: pnpm build
         env:
-          VITE_API_BASE_URL: https://sqahia-dig-pj8gqkhu.manus.space
+          VITE_API_BASE_URL: https://sqahia-sair-api-staging.roilm399.workers.dev
       - name: Generate direct-link route fallbacks
         run: |
           set -e
