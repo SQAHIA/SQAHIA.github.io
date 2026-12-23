@@ -4,31 +4,32 @@ This is an isolated migration target. It does not replace the current Express/My
 
 ## Architecture
 - GitHub Pages remains the official frontend.
-- Workers provides the API.
+- Cloudflare Workers provides the API.
 - D1 stores podcast metadata, broadcast state, and listener presence.
-- Existing Manus Managed Storage remains the audio store for the first staging phase. R2 is optional and is not bound until billing-free access is available.
+- Existing Manus Managed Storage remains the audio store. R2 is not required for this migration stage.
 
-## Status
-Implemented in this foundation: Worker routing, allowlisted CORS, signed password sessions, D1-backed show/episode CRUD, public catalog, broadcast state, listener presence, RSS generation, and R2 object reads.
+## Current implementation
+The Worker includes password-session authentication, CORS restrictions, D1-backed show/episode CRUD, public catalog, broadcast state, listener presence, RSS generation, and a media proxy compatible with the existing Express storage proxy.
 
-R2 multipart upload support is present in the Worker code, but upload initialization returns HTTP 503 while the AUDIO binding is absent. Existing audio playback can be proxied through Manus Managed Storage when MANUS_API_URL and MANUS_API_KEY are configured as Worker secrets. This allows the API/database migration to be staged without requiring R2 billing setup. Do not claim audio upload has migrated: new uploads remain on the existing Manus backend until a compatible upload route is explicitly implemented and tested.
+The legacy media proxy uses the same contract as `server/http.ts`: it requests `v1/storage/presign/get?path=...` with a Bearer token, then redirects to the returned signed URL. Configure `MANUS_API_URL` and `MANUS_API_KEY` as Worker secrets only after deployment. Never commit or paste secrets into chat.
 
-Data migration must be split into phases. First migrate podcast metadata from MySQL to D1 and validate it. Keep media in Manus Managed Storage; do not run any R2 media migration while the R2 binding is unavailable. Broadcast state should be reset to `off_air`; ephemeral listener presence should not be migrated.
+Audio upload is deliberately unavailable on this Worker while R2 is not configured. Continue uploading audio through the existing CMS/backend until an alternative upload target is implemented. Existing media objects remain in Manus storage and are not copied or deleted.
 
-Run locally only after D1/R2 exist and the staging Worker is deployed:
-1. Set `DATABASE_URL` to a read-only MySQL connection string, `SOURCE_API_BASE_URL` to the current Manus backend origin, `CLOUDFLARE_WORKER_URL` to the staging Worker URL, and `PODCAST_ADMIN_PASSWORD` to the staging admin password. Never commit these values or paste secrets into chat.
-2. Run `pnpm migrate:cloudflare` first. This exports to ignored `migration-output/` and downloads media locally; it does not modify Cloudflare.
-3. Review `migration-output/manifest.json` and verify every file.
-4. Only on a fresh, empty staging D1 database, run `pnpm migrate:cloudflare -- --apply`. This creates the schema, uploads R2 media, then imports metadata. It is a one-time operation; do not run against production or repeat after a partial failure without reconciling existing objects and rows.
+## Metadata migration
+The migration runner reads the existing MySQL podcast tables and exports a reviewable manifest and SQL file. It preserves show, media, and episode IDs and storage keys; it does not download, upload, or delete audio. Broadcast state is reset to `off_air`; ephemeral listener presence is not migrated.
 
-The runner does not delete or alter the source MySQL database or Manus storage. No production API URL, Pages deployment, or cutover changes are made.
+1. Set `DATABASE_URL` locally to a read-only connection string for the current MySQL database. Do not commit it or paste it into chat.
+2. Run `pnpm migrate:cloudflare` to export `migration-output/manifest.json` and `migration-output/import-d1.sql`. This does not change Cloudflare.
+3. Review the exported manifest and SQL.
+4. Only against the newly created, empty staging D1 database, run `pnpm migrate:cloudflare -- --apply`. This applies the schema and imports metadata once. Do not repeat after a partial failure without reconciling the D1 contents.
 
-## Setup
-1. Create the D1 database and put its real ID in wrangler.toml.
-2. R2 is optional for this phase; no R2 binding is required.
-3. Apply schema.sql to the new D1 database using Wrangler.
-4. Set PODCAST_ADMIN_PASSWORD and PODCAST_SESSION_SECRET using Wrangler secrets. Use a random session secret of at least 32 bytes.
-5. If continuing legacy Manus audio playback through this Worker, set MANUS_API_URL and MANUS_API_KEY as Worker secrets directly in the Cloudflare dashboard. Never commit or paste them into chat.
-6. Deploy only to a staging Worker URL. Do not change GitHub Pages VITE_API_BASE_URL yet.
+The runner does not change the source MySQL database, Manus storage, production API URL, or GitHub Pages deployment.
 
-The browser must send X-SQAHIA-Request: 1 on state-changing requests. Session cookies require HTTPS and credentialed cross-site requests. The public media route reads from R2 when configured; otherwise it requests a short-lived read URL from Manus Managed Storage and redirects to it. Do not rewrite existing Manus media URLs until playback has been tested end-to-end.
+## Staging setup
+1. The D1 database ID in `wrangler.toml` must match the staging database created in Cloudflare.
+2. Set `PODCAST_ADMIN_PASSWORD` and a random `PODCAST_SESSION_SECRET` of at least 32 bytes as Worker secrets.
+3. Set `MANUS_API_URL` and `MANUS_API_KEY` as Worker secrets to enable legacy audio playback through the Worker.
+4. Deploy only the staging Worker. Do not change GitHub Pages `VITE_API_BASE_URL` yet.
+5. Verify health, CMS login, public catalog, audio playback, broadcast start/stop, and RSS before considering any production cutover.
+
+The browser must send `X-SQAHIA-Request: 1` on state-changing requests. Session cookies require HTTPS and credentialed cross-origin requests.
