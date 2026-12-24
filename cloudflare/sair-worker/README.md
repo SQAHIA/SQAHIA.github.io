@@ -8,3 +8,4 @@
 - D1のスキーマ: `schema.sql`（未適用なら適用する）
 - ログインは12時間有効。ログアウトとパスワード変更で失効する。
 - reCAPTCHA v2（チェックボックス）: Secrets `RECAPTCHA_SITE_KEY` と `RECAPTCHA_SECRET_KEY` の両方を設定すると有効。サイトキーのドメインは `sqahia.github.io`。
+- Internet Archive保存: Secrets `IA_ACCESS_KEY`、`IA_SECRET_KEY`。公開され、反映に時間がかかる。

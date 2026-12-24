@@ -1,3 +1,4 @@
+import { broadcastExtras, featureRoutes } from "./features";
 export interface Env {
   DB: D1Database;
   GITHUB_TOKEN?: string;
@@ -6,6 +7,8 @@ export interface Env {
   PODCAST_ADMIN_PASSWORD: string;
   PODCAST_SESSION_SECRET: string;
   RECAPTCHA_SITE_KEY?: string;
+  IA_ACCESS_KEY?: string;
+  IA_SECRET_KEY?: string;
   RECAPTCHA_SECRET_KEY?: string;
   ALLOWED_ORIGINS?: string;
   PUBLIC_SITE_ORIGIN?: string;
@@ -48,7 +51,7 @@ const slug=(s:string)=>s.trim().toLowerCase().normalize("NFKC").replace(/[^a-z0-
 const xml=(v:unknown)=>String(v??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&apos;");
 async function getEpisode(e:Env,id:number){const x=await e.DB.prepare("SELECT ep.*,s.slug AS showSlug,s.name AS showName,m.storageKey,m.stableUrl,m.originalName,m.mimeType,m.sizeBytes,m.durationSeconds,m.createdAt AS mediaCreatedAt FROM podcast_episodes ep JOIN podcast_shows s ON s.id=ep.showId JOIN podcast_media m ON m.id=ep.mediaId WHERE ep.id=?").bind(id).first<any>();return x?{...x,media:{id:x.mediaId,storageKey:x.storageKey,stableUrl:x.stableUrl,originalName:x.originalName,mimeType:x.mimeType,sizeBytes:Number(x.sizeBytes),durationSeconds:x.durationSeconds,createdAt:x.mediaCreatedAt}}:null;}
 async function listEpisodes(e:Env,pub=false,showId?:number){const f:string[]=[],a:unknown[]=[];if(pub)f.push("ep.status='published'","s.status='published'","(ep.publishAt IS NULL OR datetime(ep.publishAt)<=datetime('now'))");if(showId){f.push("ep.showId=?");a.push(showId);}const rows=await e.DB.prepare("SELECT ep.*,s.slug AS showSlug,s.name AS showName,m.storageKey,m.stableUrl,m.originalName,m.mimeType,m.sizeBytes,m.durationSeconds,m.createdAt AS mediaCreatedAt FROM podcast_episodes ep JOIN podcast_shows s ON s.id=ep.showId JOIN podcast_media m ON m.id=ep.mediaId "+(f.length?"WHERE "+f.join(" AND "):"")+" ORDER BY COALESCE(ep.publishAt,ep.createdAt) DESC").bind(...a).all();return rows.results.map((x:any)=>({...x,media:{id:x.mediaId,storageKey:x.storageKey,stableUrl:x.stableUrl,originalName:x.originalName,mimeType:x.mimeType,sizeBytes:Number(x.sizeBytes),durationSeconds:x.durationSeconds,createdAt:x.mediaCreatedAt}}));}
-async function getBroadcast(e:Env){await e.DB.prepare("DELETE FROM podcast_presence WHERE lastSeenAt<datetime('now','-30 seconds')").run();const row=await e.DB.prepare("SELECT status,episodeId,startedAt FROM podcast_broadcast WHERE id=1").first<any>(),n=await e.DB.prepare("SELECT COUNT(*) AS listeners FROM podcast_presence WHERE lastSeenAt>=datetime('now','-30 seconds')").first<any>();const ep=row?.episodeId?await getEpisode(e,Number(row.episodeId)):null;return {status:row?.status==="on_air"?"on_air":"off_air",episodeId:row?.episodeId??null,startedAt:row?.startedAt??null,startedAtUnixMs:row?.startedAt?Date.parse(row.startedAt):null,serverUnixMs:Date.now(),listeners:Number(n?.listeners||0),episode:ep?.status==="published"?ep:null};}
+async function getBroadcast(e:Env){await e.DB.prepare("DELETE FROM podcast_presence WHERE lastSeenAt<datetime('now','-30 seconds')").run();const row=await e.DB.prepare("SELECT status,episodeId,startedAt FROM podcast_broadcast WHERE id=1").first<any>(),n=await e.DB.prepare("SELECT COUNT(*) AS listeners FROM podcast_presence WHERE lastSeenAt>=datetime('now','-30 seconds')").first<any>();const ep=row?.episodeId?await getEpisode(e,Number(row.episodeId)):null;const extras=await broadcastExtras(e,ep?.media?.id??null);return {...extras,status:row?.status==="on_air"?"on_air":"off_air",episodeId:row?.episodeId??null,startedAt:row?.startedAt??null,startedAtUnixMs:row?.startedAt?Date.parse(row.startedAt):null,serverUnixMs:Date.now(),listeners:Number(n?.listeners||0),episode:ep?.status==="published"?ep:null};}
 const PART_BYTES=95*1024*1024;
 const MAX_AUDIO_BYTES=1_990_000_000;
 const PARTS_KEY=/^parts\/([A-Za-z0-9._-]+)\/([a-f0-9-]+)\.(mp3|wav)$/;
@@ -76,21 +79,63 @@ async function uploadMedia(r:Request,e:Env,u:URL){
  try{const x=await e.DB.prepare("INSERT INTO podcast_media(storageKey,stableUrl,originalName,mimeType,sizeBytes,durationSeconds) VALUES(?,?,?,?,?,NULL)").bind(key,"/api/podcast/media/file/"+key,name.slice(0,255),mime,size).run();return j(await e.DB.prepare("SELECT * FROM podcast_media WHERE id=?").bind(x.meta.last_row_id).first(),201);}
  catch(err){await discard();throw err;}
 }
+// Internet Archive（S3互換API）。1回のアップロードにつき1アイテムを作る
+const IA_KEY=/^ia\/([a-z0-9-]+)\/([a-f0-9-]+\.(mp3|wav))$/;
+const iaReady=(e:Env)=>Boolean(e.IA_ACCESS_KEY&&e.IA_SECRET_KEY);
+const ia=(e:Env,path:string,init:RequestInit={})=>fetch("https://s3.us.archive.org/"+path,{...init,headers:{Authorization:"LOW "+e.IA_ACCESS_KEY+":"+e.IA_SECRET_KEY,...(init.headers as Record<string,string>||{})}});
+const iaItemHeaders=(name:string,size:number)=>({"x-amz-auto-make-bucket":"1","x-archive-meta-mediatype":"audio","x-archive-meta-collection":"opensource_audio","x-archive-meta-title":"uri("+encodeURIComponent("S-AIR "+name)+")","x-archive-size-hint":String(size)});
+type IaState={iaUpload:string|null;etags:(string|null)[]};
+async function iaMultipart(r:Request,e:Env,up:Upload,action:string|undefined,done:unknown){
+ const path=up.storageKey.slice(3),state=JSON.parse(up.partsJson) as IaState,total=partCount(up.sizeBytes);
+ const fail=async(res:Response)=>{console.error("IA request failed",res.status,await res.text());return j({error:"Internet Archiveへの保存に失敗しました（"+res.status+"）"},502);};
+ const save=()=>e.DB.prepare("UPDATE podcast_uploads SET partsJson=? WHERE uploadId=?").bind(JSON.stringify(state),up.uploadId).run();
+ if(r.method==="DELETE"&&!action){if(done)return j({error:"保存済みです"},409);if(state.iaUpload)await ia(e,path+"?uploadId="+encodeURIComponent(state.iaUpload),{method:"DELETE"});await e.DB.prepare("DELETE FROM podcast_uploads WHERE uploadId=?").bind(up.uploadId).run();return j({ok:true});}
+ if(r.method==="POST"&&action==="complete"){
+  if(done)return j(done,200);
+  for(let i=0;i<total;i++)if(!state.etags[i])return j({error:"未送信の部分があります"},409);
+  if(state.iaUpload){const xml="<CompleteMultipartUpload>"+state.etags.map((t,i)=>"<Part><PartNumber>"+(i+1)+"</PartNumber><ETag>"+t+"</ETag></Part>").join("")+"</CompleteMultipartUpload>";const res=await ia(e,path+"?uploadId="+encodeURIComponent(state.iaUpload),{method:"POST",body:xml});if(!res.ok)return fail(res);}
+  const x=await e.DB.prepare("INSERT INTO podcast_media(storageKey,stableUrl,originalName,mimeType,sizeBytes,durationSeconds) VALUES(?,?,?,?,?,NULL)").bind(up.storageKey,"/api/podcast/media/file/"+up.storageKey,up.originalName,up.mimeType,up.sizeBytes).run();
+  return j(await e.DB.prepare("SELECT * FROM podcast_media WHERE id=?").bind(x.meta.last_row_id).first(),201);
+ }
+ const n=Number(action);
+ if(r.method!=="PUT"||done||!Number.isInteger(n)||n<0||n>=total)return j({error:"Not found"},404);
+ const size=Number(r.headers.get("Content-Length")),expected=Math.min(PART_BYTES,up.sizeBytes-n*PART_BYTES);
+ if(size!==expected||!r.body)return j({error:"分割サイズが一致しません"},400);
+ if(total>1&&!state.iaUpload){const res=await ia(e,path+"?uploads",{method:"POST",headers:{...iaItemHeaders(up.originalName,up.sizeBytes),"Content-Type":up.mimeType}});if(!res.ok)return fail(res);const id=/<UploadId>([^<]+)<\/UploadId>/.exec(await res.text());if(!id)return j({error:"Internet Archiveの応答を解釈できません"},502);state.iaUpload=id[1];await save();}
+ const {readable,writable}=new FixedLengthStream(size),piping=r.body.pipeTo(writable);
+ const url=total>1?path+"?partNumber="+(n+1)+"&uploadId="+encodeURIComponent(state.iaUpload!):path;
+ const [res]=await Promise.all([ia(e,url,{method:"PUT",headers:{"Content-Length":String(size),"Content-Type":up.mimeType,...(total>1?{}:iaItemHeaders(up.originalName,up.sizeBytes))},body:readable}),piping]);
+ if(!res.ok)return fail(res);
+ while(state.etags.length<total)state.etags.push(null);
+ state.etags[n]=res.headers.get("ETag")||"single";await save();
+ return j({ok:true});
+}
+async function serveIa(r:Request,e:Env,m:RegExpExecArray,mime:string){
+ const range=r.headers.get("Range"),res=await fetch("https://archive.org/download/"+m[1]+"/"+m[2],{method:r.method,headers:range?{Range:range}:{}});
+ if(res.status===404||res.status===503)return new Response("Internet Archive is still processing this file",{status:503,headers:{"Retry-After":"120"}});
+ if(![200,206,416].includes(res.status))return new Response("Media unavailable",{status:502});
+ const h=new Headers({"Content-Type":mime,"Accept-Ranges":"bytes","Cache-Control":"public, max-age=3600"});
+ for(const k of ["Content-Length","Content-Range","ETag"]){const v=res.headers.get(k);if(v)h.set(k,v);}
+ return new Response(res.body,{status:res.status,headers:h});
+}
 // 95MBを超える音声は分割してReleaseに保存し、再生時につなげる。podcast_uploadsの行が分割の一覧になる
 const partCount=(size:number)=>Math.ceil(size/PART_BYTES);
 const deleteAsset=(e:Env,id:number)=>gh(e,"https://api.github.com/repos/"+e.GITHUB_REPO+"/releases/assets/"+id,{method:"DELETE"});
 async function startMultipart(r:Request,e:Env){
- if(!storageReady(e))return j({error:"音声の保存先（GitHub）が未設定です。"},503);
- const b=await body(r) as any,name=String(b.name||"").normalize("NFKC"),mime=String(b.mimeType||""),ext=AUDIO_TYPES[mime],size=Number(b.size);
+ const b=await body(r) as any,toIa=b.storage==="ia",name=String(b.name||"").normalize("NFKC"),mime=String(b.mimeType||""),ext=AUDIO_TYPES[mime],size=Number(b.size);
  if(!ext||!name.toLowerCase().endsWith("."+ext))return j({error:"MP3またはWAVのみアップロードできます"},415);
  if(!Number.isSafeInteger(size)||size<=0)return j({error:"ファイルサイズを確認できません"},400);
+ if(toIa&&!iaReady(e))return j({error:"Internet Archiveのキーが未設定です"},503);
+ if(!toIa&&!storageReady(e))return j({error:"音声の保存先（GitHub）が未設定です。"},503);
  if(size>MAX_AUDIO_BYTES)return j({error:"ファイルサイズは1.99GB以下にしてください"},413);
- const id=crypto.randomUUID(),key="parts/"+releaseTag(e)+"/"+id+"."+ext;
+ const id=crypto.randomUUID(),key=toIa?"ia/sqahia-sair-"+id+"/"+id+"."+ext:"parts/"+releaseTag(e)+"/"+id+"."+ext;
  await e.DB.prepare("INSERT INTO podcast_uploads(uploadId,storageKey,originalName,mimeType,sizeBytes) VALUES(?,?,?,?,?)").bind(id,key,name.slice(0,255),mime,size).run();
+ if(toIa)await e.DB.prepare("UPDATE podcast_uploads SET partsJson=? WHERE uploadId=?").bind(JSON.stringify({iaUpload:null,etags:[]}),id).run();
  return j({uploadId:id,partSize:PART_BYTES,partCount:partCount(size)},201);
 }
 async function multipart(r:Request,e:Env,uploadId:string,action:string|undefined){
  const up=await e.DB.prepare("SELECT * FROM podcast_uploads WHERE uploadId=?").bind(uploadId).first<Upload>(),m=up&&PARTS_KEY.exec(up.storageKey);
+ if(up&&IA_KEY.test(up.storageKey))return iaMultipart(r,e,up,action,await e.DB.prepare("SELECT * FROM podcast_media WHERE storageKey=?").bind(up.storageKey).first());
  if(!up||!m)return j({error:"アップロードが見つかりません"},404);
  const done=await e.DB.prepare("SELECT * FROM podcast_media WHERE storageKey=?").bind(up.storageKey).first();
  const parts=JSON.parse(up.partsJson) as (Part|null)[],total=partCount(up.sizeBytes);
@@ -142,6 +187,8 @@ async function serveParts(r:Request,e:Env,key:string,tag:string,mime:string){
 // GitHubの配信にはCORSヘッダーがなくContent-Typeも汎用のため、Workerで中継する
 async function serveMedia(r:Request,e:Env,key:string){
  const row=await e.DB.prepare("SELECT mimeType FROM podcast_media WHERE storageKey=?").bind(key).first<{mimeType:string}>(),m=KEY.exec(key),big=PARTS_KEY.exec(key);
+ const archived=IA_KEY.exec(key);
+ if(row&&archived)return serveIa(r,e,archived,row.mimeType);
  if(row&&big&&e.GITHUB_REPO)return serveParts(r,e,key,big[1],row.mimeType);
  if(!row||!m||!e.GITHUB_REPO)return new Response("Media not found",{status:404});
  const range=r.headers.get("Range"),res=await fetch("https://github.com/"+e.GITHUB_REPO+"/releases/download/"+m[1]+"/"+m[2],{method:r.method,headers:range?{Range:range}:{}});
@@ -156,7 +203,7 @@ async function handle(r:Request,e:Env):Promise<Response>{
  if(o&&!origins(e).has(o))return j({error:"Origin is not allowed"},403);
  if(mut&&o&&r.headers.get("X-SQAHIA-Request")!=="1")return j({error:"Missing request verification header"},403);
  if(p==="/api/podcast/epg.txt"&&r.method==="GET"){const row=await e.DB.prepare("SELECT content FROM podcast_epg WHERE id=1").first<any>();return new Response(typeof row?.content==="string"?row.content:"# S-AIR EPG v1\n# DATE|START|END|TITLE|DESCRIPTION|GENRE",{headers:{"Content-Type":"text/plain; charset=utf-8","Cache-Control":"no-store"}});}
- if(p==="/api/podcast/health"&&r.method==="GET"){try{await e.DB.prepare("SELECT 1").first();return j({ok:true,databaseConfigured:true,storageConfigured:storageReady(e),storageProvider:"github-releases",mediaDeliveryMode:"worker-proxy",migrationStage:"staging",mediaUploadReady:storageReady(e),recaptchaEnabled:captchaOn(e)});}catch{return j({ok:false,databaseConfigured:false,storageConfigured:storageReady(e),storageProvider:"github-releases",mediaDeliveryMode:"worker-proxy",migrationStage:"staging"},503);}}
+ if(p==="/api/podcast/health"&&r.method==="GET"){try{await e.DB.prepare("SELECT 1").first();return j({ok:true,databaseConfigured:true,storageConfigured:storageReady(e),storageProvider:"github-releases",mediaDeliveryMode:"worker-proxy",migrationStage:"staging",mediaUploadReady:storageReady(e),recaptchaEnabled:captchaOn(e),internetArchiveReady:iaReady(e)});}catch{return j({ok:false,databaseConfigured:false,storageConfigured:storageReady(e),storageProvider:"github-releases",mediaDeliveryMode:"worker-proxy",migrationStage:"staging"},503);}}
  if(p==="/api/auth/me"&&r.method==="GET"){const ok=await signedIn(r,e);return j({authenticated:ok,admin:ok,user:ok?{openId:"password-admin",name:"SQAHIA Admin"}:null});}
  if(p==="/api/auth/config"&&r.method==="GET")return j({recaptchaSiteKey:captchaOn(e)?e.RECAPTCHA_SITE_KEY:null});
  if(p==="/api/auth/password-login"&&r.method==="POST"){
@@ -189,6 +236,7 @@ async function handle(r:Request,e:Env):Promise<Response>{
  const em=p.match(/^\/api\/podcast\/episodes\/(\d+)$/);if(em&&["PATCH","DELETE"].includes(r.method)){const id=Number(em[1]);if(r.method==="DELETE"){await e.DB.prepare("UPDATE podcast_episodes SET status='archived',updatedAt=datetime('now') WHERE id=?").bind(id).run();return j({ok:true,archived:true});}const d=await body(r),old=await getEpisode(e,id);if(!old)return j({error:"エピソードが見つかりません"},404);await e.DB.prepare("UPDATE podcast_episodes SET showId=?,title=?,description=?,episodeNumber=?,category=?,thumbnailUrl=?,mediaId=?,publishAt=?,status=?,updatedAt=datetime('now') WHERE id=?").bind(num(d.showId)||old.showId,txt(d.title,old.title),txt(d.description,old.description),num(d.episodeNumber)??old.episodeNumber,txt(d.category,old.category),txt(d.thumbnailUrl,old.thumbnailUrl||"")||null,num(d.mediaId)||old.mediaId,txt(d.publishAt,old.publishAt||"")||null,["draft","private","published","archived"].includes(txt(d.status))?txt(d.status):old.status,id).run();return j(await getEpisode(e,id));}
  if(p==="/api/podcast/broadcast/start"&&r.method==="POST"){const d=await body(r),id=num(d.episodeId),ep=id?await getEpisode(e,id):null;if(!ep||ep.status!=="published")return j({error:"公開済みエピソードを選択してください"},400);await e.DB.prepare("UPDATE podcast_broadcast SET episodeId=?,status='on_air',startedAt=datetime('now'),updatedAt=datetime('now') WHERE id=1").bind(id).run();return j(await getBroadcast(e));}
  if(p==="/api/podcast/broadcast/stop"&&r.method==="POST"){await e.DB.prepare("UPDATE podcast_broadcast SET status='off_air',episodeId=NULL,startedAt=NULL,updatedAt=datetime('now') WHERE id=1").run();return j(await getBroadcast(e));}
+ const feature=await featureRoutes(r,e,p);if(feature)return feature;
  const media=p.match(/^\/api\/podcast\/media\/file\/(.+)$/);if(media&&(r.method==="GET"||r.method==="HEAD"))return serveMedia(r,e,decodeURIComponent(media[1]));
  if(p==="/api/podcast/media/upload"&&r.method==="PUT")return uploadMedia(r,e,u);
  if(p==="/api/podcast/media/multipart"&&r.method==="POST")return startMultipart(r,e);
