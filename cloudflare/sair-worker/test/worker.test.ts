@@ -125,4 +125,54 @@ globalThis.fetch = (async (input: any, init: any) => String(input).includes("sit
 assert.equal((await (await call("/api/auth/config")).json() as any).recaptchaSiteKey, "site");
 for (const recaptchaToken of ["", "bad", "other"]) assert.equal((await login("test-password", { recaptchaToken })).status, 400);
 assert.equal((await login("test-password", { recaptchaToken: "good" })).status, 200);
+// Internet Archive（模擬）
+db.exec("DELETE FROM podcast_login_attempts");
+delete env.RECAPTCHA_SITE_KEY;
+token = (await (await login("test-password")).json() as any).token;
+const startIa = (size: number) => post("/api/podcast/media/multipart", { name: "番組.mp3", mimeType: "audio/mpeg", size, storage: "ia" });
+assert.equal((await startIa(3)).status, 503);
+env.IA_ACCESS_KEY = "a"; env.IA_SECRET_KEY = "s";
+const log: string[] = [];
+const beforeIa = globalThis.fetch;
+globalThis.fetch = (async (input: any, init: any = {}) => {
+  const url = String(input);
+  if (url.startsWith("https://s3.us.archive.org/")) {
+    assert.equal(init.headers.Authorization, "LOW a:s");
+    log.push(init.method + " " + (new URL(url).search || "(single)"));
+    if (init.body instanceof ReadableStream) await new Response(init.body).arrayBuffer();
+    if (url.endsWith("?uploads")) return new Response("<X><UploadId>u1</UploadId></X>");
+    return new Response("", { headers: { ETag: '"e"' } });
+  }
+  if (url.startsWith("https://archive.org/download/")) return new Response("abc", { status: 200 });
+  return beforeIa(input, init);
+}) as typeof fetch;
+for (const size of [3, PART + 3]) {
+  const s = await (await startIa(size)).json() as any;
+  for (let n = 0; n < s.partCount; n++) {
+    const data = new Uint8Array(Math.min(PART, size - n * PART));
+    assert.equal((await call(`/api/podcast/media/multipart/${s.uploadId}/${n}`, { method: "PUT", headers: { "Content-Type": "audio/mpeg", "Content-Length": String(data.length) }, body: data })).status, 200);
+  }
+  const m = await (await post(`/api/podcast/media/multipart/${s.uploadId}/complete`, {})).json() as any;
+  assert.match(m.storageKey, /^ia\/sqahia-sair-/);
+  assert.equal(await (await call(m.stableUrl)).text(), "abc");
+}
+assert.deepEqual(log, ["PUT (single)", "POST ?uploads", "PUT ?partNumber=1&uploadId=u1", "PUT ?partNumber=2&uploadId=u1", "POST ?uploadId=u1"]);
+// 追加機能
+assert.equal((await (await call("/api/podcast/settings")).json() as any).endBehavior, "tone");
+const saved = await (await post("/api/podcast/settings", { timeSignal: true, signalMinutes: 30, silenceSeconds: 1 }, "PUT")).json() as any;
+assert.deepEqual([saved.timeSignal, saved.signalMinutes, saved.silenceSeconds], [true, 30, 2]);
+const list = await (await call("/api/podcast/media")).json() as any[];
+const usedItem = list.find(x => x.uses > 0), freeItem = list.find(x => x.uses === 0 && x.storageKey.startsWith("ia/"));
+assert.equal((await post(`/api/podcast/media/${usedItem.id}/info`, { durationSeconds: 12.4, lufs: -20, peak: 0.5 }, "PUT")).status, 200);
+const onAir = await (await post("/api/podcast/broadcast/start", { episodeId: ep.id })).json() as any;
+assert.equal(onAir.settings.timeSignal, true); assert.equal(onAir.loudness.lufs, -20);
+assert.equal((await post(`/api/podcast/media/${usedItem.id}`, {}, "DELETE")).status, 409);
+const beforeDelete = globalThis.fetch;
+globalThis.fetch = (async (input: any, init: any = {}) => init.method === "DELETE" && String(input).startsWith("https://s3.us.archive.org/") ? new Response(null, { status: 204 }) : beforeDelete(input, init)) as typeof fetch;
+assert.equal((await post(`/api/podcast/media/${freeItem.id}`, {}, "DELETE")).status, 200);
+assert.equal((await post(`/api/podcast/shows/${show.id}/permanent`, {}, "DELETE")).status, 200);
+assert.equal((await (await call("/api/podcast/broadcast")).json() as any).status, "off_air");
+const savedToken = token; token = "";
+for (const path of ["/api/podcast/settings", "/api/podcast/media"]) assert.equal((await call(path)).status, 401);
+token = savedToken;
 console.log("Worker tests: OK");
