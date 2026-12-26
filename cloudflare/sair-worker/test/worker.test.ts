@@ -175,4 +175,13 @@ assert.equal((await (await call("/api/podcast/broadcast")).json() as any).status
 const savedToken = token; token = "";
 for (const path of ["/api/podcast/settings", "/api/podcast/media"]) assert.equal((await call(path)).status, 401);
 token = savedToken;
+// 50人制限
+db.exec("DELETE FROM podcast_presence");
+const beat = async (n: number) => (await (await post("/api/podcast/presence", { clientId: "listener-" + String(n).padStart(6, "0") })).json() as any);
+const results = await Promise.all(Array.from({ length: 60 }, (_, i) => beat(i)));
+assert.equal(results.filter(x => !x.full).length, 50);
+assert.equal((await beat(results.findIndex(x => !x.full))).full, false, "参加中の人は続けられる");
+assert.equal((await beat(999)).full, true);
+db.exec("UPDATE podcast_presence SET lastSeenAt=datetime('now','-151 seconds')");
+assert.equal((await beat(999)).full, false, "空きができれば参加できる");
 console.log("Worker tests: OK");
