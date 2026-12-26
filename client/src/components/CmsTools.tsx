@@ -99,10 +99,11 @@ function toWav(audio: AudioBuffer) {
 // 事前収録用の2トラックミキサー（生放送の音声は変えない）
 export function Mixer({ onExport }: { onExport: (file: File) => void }) {
   const [tracks, setTracks] = useState<(Track | null)[]>([null, null]); const [note, setNote] = useState("");
+  const [master, setMaster] = useState(1); const [muted, setMuted] = useState([false, false]); const masterRef = useRef<GainNode | null>(null);
   const contextRef = useRef<AudioContext | null>(null); const nodes = useRef<{ gain: GainNode; pan: StereoPannerNode }[]>([]); const meter = useRef<HTMLCanvasElement>(null); const frame = useRef(0);
   const connect = (ctx: BaseAudioContext, track: Track, out: AudioNode) => {
     const source = ctx.createBufferSource(), gain = ctx.createGain(), pan = ctx.createStereoPanner();
-    source.buffer = track.buffer; gain.gain.value = track.volume; pan.pan.value = track.pan; source.connect(gain); gain.connect(pan); pan.connect(out); source.start(); return { gain, pan };
+    source.buffer = track.buffer; gain.gain.value = muted[tracks.indexOf(track)] ? 0 : track.volume; pan.pan.value = track.pan; source.connect(gain); gain.connect(pan); pan.connect(out); source.start(); return { gain, pan };
   };
   const stop = () => { cancelAnimationFrame(frame.current); contextRef.current?.close(); contextRef.current = null; };
   useEffect(() => stop, []);
@@ -112,26 +113,32 @@ export function Mixer({ onExport }: { onExport: (file: File) => void }) {
   };
   const change = (index: number, key: "volume" | "pan", value: number) => {
     setTracks(t => t.map((x, i) => (i === index && x ? { ...x, [key]: value } : x)));
-    const node = nodes.current[index]; if (node) (key === "volume" ? node.gain.gain : node.pan.pan).value = value;
+    const node = nodes.current[index]; if (node) (key === "volume" ? node.gain.gain : node.pan.pan).value = key === "volume" && muted[index] ? 0 : value;
   };
+  const mute = (index: number) => {
+    const next = muted.map((m, i) => (i === index ? !m : m)); setMuted(next);
+    const node = nodes.current[index]; if (node) node.gain.gain.value = next[index] ? 0 : tracks[index]?.volume ?? 0;
+  };
+  const changeMaster = (value: number) => { setMaster(value); if (masterRef.current) masterRef.current.gain.value = value; };
   const preview = () => {
-    stop(); const ctx = new AudioContext(); contextRef.current = ctx; const bus = ctx.createGain(), split = ctx.createChannelSplitter(2); bus.connect(ctx.destination); bus.connect(split);
+    stop(); const ctx = new AudioContext(); contextRef.current = ctx; const bus = ctx.createGain(); bus.gain.value = master; masterRef.current = bus; const split = ctx.createChannelSplitter(2); bus.connect(ctx.destination); bus.connect(split);
     const analysers = [0, 1].map(c => { const a = ctx.createAnalyser(); split.connect(a, c); return a; });
     nodes.current = []; tracks.forEach((t, i) => { if (t) nodes.current[i] = connect(ctx, t, bus); });
-    const draw = () => { const g = meter.current?.getContext("2d"); if (!g) return; g.clearRect(0, 0, 320, 28);
-      analysers.forEach((a, row) => { const data = new Float32Array(a.fftSize); a.getFloatTimeDomainData(data); const db = 10 * Math.log10(data.reduce((s, v) => s + v * v, 0) / data.length || 1e-12); g.fillStyle = db > -3 ? "#ef4444" : "#22d7dc"; g.fillRect(0, row * 14 + 2, 320 * Math.max(0, Math.min(1, (db + 60) / 60)), 9); });
+    const draw = () => { const g = meter.current?.getContext("2d"); if (!g) return; g.clearRect(0, 0, 320, 44); g.font = "12px sans-serif";
+      analysers.forEach((a, row) => { const data = new Float32Array(a.fftSize); a.getFloatTimeDomainData(data); const db = 10 * Math.log10(data.reduce((s, v) => s + v * v, 0) / data.length || 1e-12); g.fillStyle = db > -3 ? "#ef4444" : "#22d7dc"; g.fillRect(16, row * 22 + 4, 250 * Math.max(0, Math.min(1, (db + 60) / 60)), 14); g.fillStyle = "#e8eef8"; g.fillText(row ? "R" : "L", 0, row * 22 + 16); g.fillText(db < -60 ? "-∞" : `${Math.round(db)}dB`, 274, row * 22 + 16); });
       frame.current = requestAnimationFrame(draw); }; draw();
   };
   const exportMix = async () => {
     const main = tracks[0] || tracks[1]; if (!main) return setNote("音源を選んでください");
     if (main.buffer.duration > 1800) return setNote("書き出しは30分までです");
-    setNote("書き出し中…"); const offline = new OfflineAudioContext(2, Math.ceil(main.buffer.duration * 44100), 44100); tracks.forEach(t => { if (t) connect(offline, t, offline.destination); });
+    setNote("書き出し中…"); const offline = new OfflineAudioContext(2, Math.ceil(main.buffer.duration * 44100), 44100); const out = offline.createGain(); out.gain.value = master; out.connect(offline.destination); tracks.forEach(t => { if (t) connect(offline, t, out); });
     onExport(new File([toWav(await offline.startRendering())], "mix.wav", { type: "audio/wav" })); setNote("書き出して登録を開始しました");
   };
   return <section className="cms-panel mt-8"><div className="cms-panel-heading"><div><span>MIXER</span><h2>音声ミキサー</h2></div></div><div className="cms-form">
     {tracks.map((track, i) => <div key={i}><label>{i ? "BGM" : "メイン音声"}<input type="file" accept=".mp3,.wav" onChange={e => load(i, e.target.files?.[0])} /></label>
-      {track && <><label>音量 {Math.round(track.volume * 100)}%<input type="range" min={0} max={1.5} step={0.05} value={track.volume} onChange={e => change(i, "volume", Number(e.target.value))} /></label><label>左右（L ↔ R）<input type="range" min={-1} max={1} step={0.1} value={track.pan} onChange={e => change(i, "pan", Number(e.target.value))} /></label></>}</div>)}
-    <canvas ref={meter} width={320} height={28} aria-label="ミキサーの左右の音量" />
+      {track && <><button type="button" className="cms-secondary" aria-pressed={muted[i]} onClick={() => mute(i)}>{muted[i] ? "ミュート中" : "ミュート"}</button><label>音量 {Math.round(track.volume * 100)}%<input type="range" min={0} max={1.5} step={0.05} value={track.volume} onChange={e => change(i, "volume", Number(e.target.value))} /></label><label>左右（L ↔ R）<input type="range" min={-1} max={1} step={0.1} value={track.pan} onChange={e => change(i, "pan", Number(e.target.value))} /></label></>}</div>)}
+    <label>全体の音量 {Math.round(master * 100)}%<input type="range" min={0} max={1.5} step={0.05} value={master} onChange={e => changeMaster(Number(e.target.value))} /></label>
+    <canvas ref={meter} width={320} height={44} aria-label="ミキサーの左右の音量" />
     <div className="flex flex-wrap gap-2"><button type="button" className="cms-secondary" onClick={preview}>試聴</button><button type="button" className="cms-secondary" onClick={stop}>停止</button><button type="button" className="cms-primary" onClick={exportMix}>書き出して登録</button></div>
     {note && <p>{note}</p>}</div></section>;
 }

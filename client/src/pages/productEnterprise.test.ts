@@ -25,7 +25,7 @@ describe("product enterprise page tree", () => {
     expect(corporateSource + homeSource).toContain('href: "/s-air"');
     const sAirSource = readFileSync(resolve(projectRoot, "client/src/pages/SAirPage.tsx"), "utf8");
     const playerSource = readFileSync(resolve(projectRoot, "client/src/components/PodcastPlayer.tsx"), "utf8");
-    ["PodcastPlayer", "/api/podcast/broadcast", "AI中心の放送基盤", "S-AIR放送中！"].forEach((term) => {
+    ["PodcastPlayer", "useLiveBroadcast", "AI中心の放送基盤", "S-AIR放送中！"].forEach((term) => {
       expect(sAirSource).toContain(term);
     });
     ["オンエア音声スペクトログラム", "liveStartUnixMs", "clockOffsetMs"].forEach((term) => expect(playerSource).toContain(term));

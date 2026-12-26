@@ -1,0 +1,33 @@
+/* CMSの見やすさ: 大きな文字、はっきりした区切り、左側のメニュー */
+.cms-site .cms-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 28px; max-width: 1200px; margin: 0 auto; padding: 24px; }
+.cms-site .cms-nav { position: sticky; top: 16px; align-self: start; display: flex; flex-direction: column; gap: 4px; }
+.cms-site .cms-nav a { display: block; padding: 12px 14px; border-radius: 10px; font-size: 15px; font-weight: 600; color: #c8d3e3; white-space: nowrap; }
+.cms-site .cms-nav a:hover { background: #15233a; }
+.cms-site .cms-nav a[aria-current="page"] { background: #22d7dc; color: #06121f; }
+.cms-site .cms-nav span { padding: 8px 14px; font-size: 13px; color: #facc15; }
+.cms-site .cms-main { min-width: 0; }
+.cms-site [data-page][hidden] { display: none; }
+.cms-site [data-page] > section { margin-top: 0; margin-bottom: 20px; }
+.cms-site .cms-panel { border-radius: 14px; overflow: hidden; }
+.cms-site .cms-panel-heading { padding: 20px 24px; }
+.cms-site .cms-panel-heading h2 { font-size: 22px; }
+.cms-site .cms-panel-heading span, .cms-site .cms-metrics span, .cms-site .cms-note span { font-size: 11px; }
+.cms-site .cms-form, .cms-site .cms-list { padding: 20px 24px; }
+.cms-site .cms-panel > p { padding: 12px 24px 0; font-size: 14px; }
+.cms-site label { font-size: 14px; line-height: 1.6; }
+.cms-site input:not([type="checkbox"]):not([type="range"]):not([type="file"]), .cms-site select, .cms-site textarea { font-size: 16px; min-height: 44px; }
+.cms-site label input[type="checkbox"] { width: 20px; height: 20px; margin-right: 8px; vertical-align: middle; }
+.cms-site button.cms-primary, .cms-site button.cms-secondary, .cms-site button.cms-text-link { font-size: 14px; min-height: 42px; border-radius: 10px; }
+.cms-site .cms-list-row { gap: 14px; flex-wrap: wrap; padding: 14px 0; }
+.cms-site .cms-list-row strong { font-size: 16px; overflow-wrap: anywhere; }
+.cms-site .cms-list-row small { font-size: 13px; line-height: 1.7; }
+@media (max-width: 800px) {
+  .cms-site .cms-layout { display: block; padding: 0 12px 24px; }
+  .cms-site .cms-nav { top: 0; z-index: 20; flex-direction: row; overflow-x: auto; margin: 0 -12px 16px; padding: 8px 12px; background: #08111d; }
+}
+.cms-site .cms-form label { font-size: 14px; color: #c8d3e3; letter-spacing: 0; }
+.cms-site .cms-dropzone strong { font-size: 17px; }
+.cms-site .cms-dropzone span, .cms-site .cms-media-ready span, .cms-site .cms-media-ready small { font-size: 13px; color: #a9b7cc; }
+.cms-site .cms-media-ready strong { font-size: 15px; }
+.cms-site .cms-main h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.15; }
+.cms-site [data-page="upload"] .cms-panel > label { display: block; padding: 16px 24px 0; }
