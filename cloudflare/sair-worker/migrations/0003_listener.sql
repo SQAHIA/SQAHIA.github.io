@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS podcast_messages (id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, episodeId INTEGER, name TEXT NOT NULL, showName TEXT, body TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'unread', reply TEXT, createdAt TEXT NOT NULL DEFAULT (datetime('now')));

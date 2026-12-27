@@ -1,3 +1,6 @@
+import { adminPollsAndHistory } from "./polls";
+import { adminRights } from "./rights";
+import { adminListener } from "./listener";
 // 放送設定、音声ライブラリ、番組の完全削除
 type Env = { DB: D1Database; GITHUB_TOKEN?: string; GITHUB_REPO?: string; GITHUB_RELEASE_TAG?: string; IA_ACCESS_KEY?: string; IA_SECRET_KEY?: string };
 const j = (v: unknown, status = 200) => new Response(JSON.stringify(v), { status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" } });
@@ -55,6 +58,12 @@ async function deleteFiles(e: Env, key: string) {
 
 // 呼び出し元でログインを確認してから使う
 export async function featureRoutes(r: Request, e: Env, p: string): Promise<Response | null> {
+  const polls = await adminPollsAndHistory(r, e, p);
+  if (polls) return polls;
+  const rights = await adminRights(r, e, p);
+  if (rights) return rights;
+  const listener = await adminListener(r, e, p);
+  if (listener) return listener;
   if (p === "/api/podcast/settings") {
     if (r.method === "GET") return j(await getSettings(e));
     if (r.method === "PUT") {
