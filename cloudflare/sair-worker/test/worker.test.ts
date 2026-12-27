@@ -11,7 +11,7 @@ const DB = { prepare(sql: string) { let a: any[] = []; const s = {
   bind(...v: any[]) { a = v; return s; },
   async first() { return db.prepare(sql).get(...a) ?? null; },
   async all() { return { results: db.prepare(sql).all(...a) }; },
-  async run() { const r = db.prepare(sql).run(...a); return { meta: { last_row_id: Number(r.lastInsertRowid) } }; },
+  async run() { const r = db.prepare(sql).run(...a); return { meta: { last_row_id: Number(r.lastInsertRowid), changes: Number(r.changes) } }; },
 }; return s; } };
 const env: any = { DB, PODCAST_ADMIN_PASSWORD: "test-password", PODCAST_SESSION_SECRET: "x".repeat(40), GITHUB_TOKEN: "dummy", GITHUB_REPO: "o/r" };
 
@@ -184,4 +184,51 @@ assert.equal((await beat(results.findIndex(x => !x.full))).full, false, "参加�
 assert.equal((await beat(999)).full, true);
 db.exec("UPDATE podcast_presence SET lastSeenAt=datetime('now','-151 seconds')");
 assert.equal((await beat(999)).full, false, "空きができれば参加できる");
+// お便りとコメント
+db.exec("DELETE FROM podcast_login_attempts; INSERT INTO podcast_shows(id,slug,name,description,creator,category) VALUES(900,'l','l','','c','c'); INSERT INTO podcast_media(id,storageKey,stableUrl,originalName,mimeType,sizeBytes) VALUES(900,'k','u','o','audio/mpeg',1); INSERT INTO podcast_episodes(id,showId,title,description,mediaId,status) VALUES(900,900,'c','',900,'published')");
+const adminToken = token; token = "";
+const send = (extra: object) => post("/api/podcast/listener", { name: "n", body: "b", ...extra });
+assert.equal((await send({})).status, 201);
+assert.equal((await send({ kind: "comment", episodeId: 900 })).status, 201);
+assert.equal((await send({ name: "" })).status, 400);
+assert.equal((await send({})).status, 201);
+assert.equal((await send({})).status, 429);
+assert.equal((await call("/api/podcast/messages")).status, 401);
+assert.equal((await (await call("/api/podcast/listener?episodeId=900")).json() as any[]).length, 0, "承認前は非公開");
+token = adminToken;
+const inbox = await (await call("/api/podcast/messages")).json() as any[];
+assert.equal(inbox.length, 3);
+await post("/api/podcast/messages/" + inbox.find(m => m.kind === "comment").id, { status: "adopted", reply: "ok" }, "PATCH");
+token = "";
+assert.equal((await (await call("/api/podcast/listener?episodeId=900")).json() as any[])[0].reply, "ok");
+token = adminToken;
+// アンケート、履歴、番組表の復元
+assert.equal((await post("/api/podcast/polls", { episodeId: 900, question: "q", options: ["a", "b"], showResults: true })).status, 201);
+token = "";
+const pollData = await (await call("/api/podcast/poll?episodeId=900")).json() as any;
+assert.equal((await post("/api/podcast/poll", { pollId: pollData.id, choice: 1 })).status, 201);
+assert.equal((await post("/api/podcast/poll", { pollId: pollData.id, choice: 0 })).status, 409);
+assert.equal((await post("/api/podcast/poll", { pollId: pollData.id, choice: 5 })).status, 400);
+assert.deepEqual((await (await call("/api/podcast/poll?episodeId=900")).json() as any).results, [0, 1]);
+assert.equal((await call("/api/podcast/history")).status, 401);
+token = adminToken;
+await post("/api/podcast/epg", { content: "# S-AIR EPG v1\n2027-01-01|10:00|11:00|X|d|g" }, "PUT");
+const entries = await (await call("/api/podcast/history")).json() as any[];
+assert.match(entries.find(x => x.action === "PUT /api/podcast/epg").beforeText, /2026-12-25/);
+// 権利管理とスポンサー
+const publish = () => post("/api/podcast/episodes", { showId: 900, mediaId: 900, title: "r", description: "", status: "published" });
+assert.equal((await post("/api/podcast/rights", { enforce: true }, "PUT")).status, 200);
+assert.equal((await publish()).status, 409);
+assert.equal((await post("/api/podcast/broadcast/start", { episodeId: 900 })).status, 409);
+await post("/api/podcast/rights/900", { broadcast: 1, podcast: 1 }, "PUT");
+assert.equal((await publish()).status, 201);
+assert.equal((await post("/api/podcast/broadcast/start", { episodeId: 900 })).status, 200);
+await post("/api/podcast/rights/900", { broadcast: 1, podcast: 1, expiresOn: "2000-01-01" }, "PUT");
+assert.equal((await publish()).status, 409);
+await post("/api/podcast/sponsors", { name: "S", siteUrl: "javascript:alert(1)" });
+token = "";
+const shown = await (await call("/api/podcast/sponsors/public")).json() as any[];
+assert.equal(shown[0].siteUrl, null);
+assert.equal((await call("/api/podcast/sponsors")).status, 401);
+token = adminToken;
 console.log("Worker tests: OK");

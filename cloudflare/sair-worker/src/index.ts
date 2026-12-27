@@ -1,3 +1,6 @@
+import { publicSponsors, rightsBlock } from "./rights";
+import { publicPoll, recordAdmin } from "./polls";
+import { publicListener } from "./listener";
 import { broadcastExtras, featureRoutes } from "./features";
 export interface Env {
   DB: D1Database;
@@ -220,6 +223,9 @@ async function handle(r:Request,e:Env):Promise<Response>{
   return j({ok:true,token:await token(e)});
  }
  if(p==="/api/auth/logout"&&r.method==="POST"){const sid=await session(r,e);if(sid)await e.DB.prepare("DELETE FROM podcast_sessions WHERE sid=?").bind(sid).run();return j({ok:true});}
+ const sponsors=await publicSponsors(r,e,p);if(sponsors)return sponsors;
+ const poll=await publicPoll(r,e,u);if(poll)return poll;
+ const listener=await publicListener(r,e,u);if(listener)return listener;
  if(p==="/api/podcast/public"&&r.method==="GET"){const s=await e.DB.prepare("SELECT * FROM podcast_shows WHERE status='published' ORDER BY updatedAt DESC").all();return j({shows:s.results,episodes:await listEpisodes(e,true)});}
  const pub=p.match(/^\/api\/podcast\/public\/([^/]+)$/);if(pub&&r.method==="GET"){const s=await e.DB.prepare("SELECT * FROM podcast_shows WHERE slug=? AND status='published'").bind(decodeURIComponent(pub[1])).first<any>();return s?j({show:s,episodes:await listEpisodes(e,true,Number(s.id))}):j({error:"番組が見つかりません"},404);}
  if(p==="/api/podcast/broadcast"&&r.method==="GET")return j(await getBroadcast(e));
@@ -232,6 +238,8 @@ async function handle(r:Request,e:Env):Promise<Response>{
   return j({...await getBroadcast(e),full:!joined,maxListeners:MAX_LISTENERS});}
  const play=p.match(/^\/api\/podcast\/episodes\/(\d+)\/play$/);if(play&&r.method==="POST"){const id=Number(play[1]),ep=await getEpisode(e,id);if(!ep||ep.status!=="published")return j({error:"エピソードが見つかりません"},404);await e.DB.prepare("UPDATE podcast_episodes SET playCount=playCount+1 WHERE id=?").bind(id).run();return j({ok:true});}
  if(p.startsWith("/api/podcast/")&&!((p.startsWith("/api/podcast/media/file/")&&(r.method==="GET"||r.method==="HEAD")||p.startsWith("/api/podcast/rss/")&&r.method==="GET"))&&!(await signedIn(r,e)))return j({error:"認証が必要です"},401);
+ if(r.method!=="GET"&&r.method!=="HEAD"&&!/\/(presence|play)$/.test(p)&&await signedIn(r,e))await recordAdmin(r,e,p);
+ const blocked=await rightsBlock(r,e,p);if(blocked)return blocked;
  if(p==="/api/podcast/epg"&&r.method==="GET"){const row=await e.DB.prepare("SELECT content FROM podcast_epg WHERE id=1").first<any>();return j({content:typeof row?.content==="string"?row.content:"# S-AIR EPG v1\n# DATE|START|END|TITLE|DESCRIPTION|GENRE"});}
  if(p==="/api/podcast/epg"&&r.method==="PUT"){const d=await body(r),raw=typeof d.content==="string"?d.content.replace(/^\uFEFF/,""):null;if(raw===null)return j({error:"TXT本文が必要です"},400);if(new TextEncoder().encode(raw).length>1000000)return j({error:"TXTは1MB以下にしてください"},413);const errors:string[]=[];for(const [i,lineRaw] of raw.split(/\r?\n/).entries()){const line=lineRaw.trim();if(!line||line.startsWith("#"))continue;const fields=line.split("|").map(x=>x.trim());if(fields.length!==6){errors.push((i+1)+"行目: 6項目を | で区切ってください");continue;}const [date,start,end,title]=fields;const dm=/^(\d{4})-(\d{2})-(\d{2})$/.exec(date);if(!dm||new Date(Date.UTC(Number(dm[1]),Number(dm[2])-1,Number(dm[3]))).toISOString().slice(0,10)!==date)errors.push((i+1)+"行目: 日付は実在するYYYY-MM-DDで指定してください");if(!/^([01]\d|2[0-3]):[0-5]\d$/.test(start)||!/^([01]\d|2[0-3]):[0-5]\d$/.test(end))errors.push((i+1)+"行目: 時刻は00:00〜23:59で指定してください");if(!title)errors.push((i+1)+"行目: 番組名が必要です");}if(errors.length)return j({error:"TXTの形式を確認してください",details:errors.slice(0,20)},400);await e.DB.prepare("INSERT INTO podcast_epg(id,content,updatedAt) VALUES(1,?,datetime('now')) ON CONFLICT(id) DO UPDATE SET content=excluded.content,updatedAt=datetime('now')").bind(raw).run();return j({content:raw,saved:true});}
  if(p==="/api/podcast/dashboard"&&r.method==="GET"){const x=await e.DB.prepare("SELECT (SELECT COUNT(*) FROM podcast_shows WHERE status<>'archived') AS shows,(SELECT COUNT(*) FROM podcast_episodes WHERE status='published' AND (publishAt IS NULL OR datetime(publishAt)<=datetime('now'))) AS publishedEpisodes,(SELECT COUNT(*) FROM podcast_episodes WHERE status='draft') AS draftEpisodes,(SELECT COALESCE(SUM(sizeBytes),0) FROM podcast_media) AS totalBytes,(SELECT COALESCE(SUM(playCount),0) FROM podcast_episodes) AS totalPlays").first<any>();return j({...x,recent:(await listEpisodes(e)).slice(0,8)});}
