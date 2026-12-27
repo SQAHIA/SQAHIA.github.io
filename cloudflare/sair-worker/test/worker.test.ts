@@ -231,4 +231,30 @@ const shown = await (await call("/api/podcast/sponsors/public")).json() as any[]
 assert.equal(shown[0].siteUrl, null);
 assert.equal((await call("/api/podcast/sponsors")).status, 401);
 token = adminToken;
+// Discord（署名は本物のEd25519、Discord側は模擬）
+const pair = await crypto.subtle.generateKey({ name: "Ed25519" }, true, ["sign", "verify"]) as CryptoKeyPair;
+const hex = (b: ArrayBuffer) => Buffer.from(b).toString("hex");
+env.DISCORD_PUBLIC_KEY = hex(await crypto.subtle.exportKey("raw", pair.publicKey));
+const interact = async (payload: unknown, tamper = false) => {
+  const body = JSON.stringify(payload), ts = "1";
+  const sig = hex(await crypto.subtle.sign({ name: "Ed25519" }, pair.privateKey, new TextEncoder().encode(ts + body)));
+  return worker.fetch(new Request("https://api.test/api/discord/interactions", { method: "POST", headers: { "Content-Type": "application/json", "X-Signature-Ed25519": sig, "X-Signature-Timestamp": ts }, body: tamper ? body + " " : body }), env);
+};
+assert.equal((await interact({ type: 1 }, true)).status, 401);
+assert.equal((await (await interact({ type: 1 })).json() as any).type, 1);
+const reply = async (name: string, options: unknown[] = []) => (await (await interact({ type: 2, data: { name, options } })).json() as any);
+assert.match((await reply("schedule", [{ name: "date", value: "2027-01-01" }])).data.content, /10:00〜11:00 X/);
+assert.equal((await reply("message")).type, 9);
+const sent: string[] = [];
+const beforeDiscord = globalThis.fetch;
+globalThis.fetch = (async (input: any, init: any = {}) => { if (String(input).startsWith("https://discord.com/")) { sent.push(String(init.body)); return new Response("{}"); } return beforeDiscord(input, init); }) as typeof fetch;
+env.DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1/x";
+await post("/api/podcast/rights", { enforce: false }, "PUT");
+assert.equal((await post("/api/podcast/broadcast/start", { episodeId: 900 })).status, 200);
+assert.equal(sent.length, 1);
+assert.match(sent[0], /NOW ON AIR/);
+assert.match((await reply("onair")).data.content, /NOW ON AIR/);
+const modal = { type: 5, member: { user: { id: "7" } }, data: { custom_id: "letter", components: [{ components: [{ custom_id: "name", value: "d" }] }, { components: [{ custom_id: "body", value: "from discord" }] }] } };
+assert.equal((await (await interact(modal)).json() as any).data.flags, 64);
+assert.ok((await (await call("/api/podcast/messages")).json() as any[]).some(m => m.body === "from discord"));
 console.log("Worker tests: OK");

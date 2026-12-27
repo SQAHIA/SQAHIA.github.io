@@ -1,4 +1,5 @@
 import { adminPollsAndHistory } from "./polls";
+import { adminDiscord } from "./discord";
 import { adminRights } from "./rights";
 import { adminListener } from "./listener";
 // 放送設定、音声ライブラリ、番組の完全削除
@@ -60,6 +61,8 @@ async function deleteFiles(e: Env, key: string) {
 export async function featureRoutes(r: Request, e: Env, p: string): Promise<Response | null> {
   const polls = await adminPollsAndHistory(r, e, p);
   if (polls) return polls;
+  const discord = await adminDiscord(r, e, p);
+  if (discord) return discord;
   const rights = await adminRights(r, e, p);
   if (rights) return rights;
   const listener = await adminListener(r, e, p);
