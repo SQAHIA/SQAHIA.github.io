@@ -1,5 +1,6 @@
 import { adminPollsAndHistory } from "./polls";
 import { adminDiscord } from "./discord";
+import { adminPages } from "./pages";
 import { adminRights } from "./rights";
 import { adminListener } from "./listener";
 // 放送設定、音声ライブラリ、番組の完全削除
@@ -63,6 +64,8 @@ export async function featureRoutes(r: Request, e: Env, p: string): Promise<Resp
   if (polls) return polls;
   const discord = await adminDiscord(r, e, p);
   if (discord) return discord;
+  const pages = await adminPages(r, e, p);
+  if (pages) return pages;
   const rights = await adminRights(r, e, p);
   if (rights) return rights;
   const listener = await adminListener(r, e, p);

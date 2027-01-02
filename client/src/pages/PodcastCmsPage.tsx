@@ -3,6 +3,7 @@ import { Check, Copy, Database, FileAudio, LogIn, Pause, Plus, Radio, Trash2, Up
 import PodcastPlayer, { type PodcastEpisode } from "@/components/PodcastPlayer";
 import PodcastEpgEditor from "@/components/PodcastEpgEditor";
 import EpisodeManager from "@/components/EpisodeManager";
+import PageEditor from "@/components/PageEditor";
 import DiscordAdmin from "@/components/DiscordAdmin";
 import { RightsAdmin, SponsorAdmin } from "@/components/Rights";
 import { History, PollAdmin } from "@/components/Polls";
@@ -12,7 +13,7 @@ import { BroadcastSettings, MediaLibrary, Mixer, ScheduleCheck, loudnessWarnings
 import { analyzeFile } from "@/lib/loudness";
 import "@/styles/cms-ui.css";
 
-const PAGES = [["home", "ホーム"], ["onair", "オンエア"], ["shows", "番組"], ["upload", "音声登録"], ["library", "ライブラリ"], ["episodes", "エピソード"], ["mixer", "ミキサー"], ["inbox", "お便り"], ["schedule", "番組表"], ["settings", "放送設定"], ["rights", "権利管理"], ["sponsors", "スポンサー"], ["discord", "Discord"], ["history", "操作履歴"]] as const;
+const PAGES = [["home", "ホーム"], ["onair", "オンエア"], ["shows", "番組"], ["upload", "音声登録"], ["library", "ライブラリ"], ["episodes", "エピソード"], ["mixer", "ミキサー"], ["inbox", "お便り"], ["schedule", "番組表"], ["settings", "放送設定"], ["rights", "権利管理"], ["sponsors", "スポンサー"], ["discord", "Discord"], ["pages", "ページ編集"], ["history", "操作履歴"]] as const;
 function useHashPage() {
   const read = () => PAGES.find(([key]) => `#${key}` === window.location.hash)?.[0] ?? "home";
   const [page, setPage] = useState<string>(read);
@@ -126,6 +127,7 @@ export default function PodcastCmsPage() {
     <div data-page="rights" hidden={page !== "rights"}>{page === "rights" && <RightsAdmin />}</div>
     <div data-page="sponsors" hidden={page !== "sponsors"}>{page === "sponsors" && <SponsorAdmin />}</div>
     <div data-page="discord" hidden={page !== "discord"}>{page === "discord" && <DiscordAdmin />}</div>
+    <div data-page="pages" hidden={page !== "pages"}>{page === "pages" && <PageEditor />}</div>
     <div data-page="history" hidden={page !== "history"}>{page === "history" && <History />}</div>
     <div data-page="episodes" hidden={page !== "episodes"}>
     <EpisodeManager episodes={episodes} shows={shows} onChanged={() => { load().catch(e => setError(e.message)); }} renderRow={episode => <div className="cms-list-row" key={episode.id}><div><Status>{episode.status.toUpperCase()}</Status><strong>{episode.title}</strong><small>{episode.showName || "番組"} / {episode.media?.originalName || "audio"}</small></div><div className="flex items-center gap-2"><PodcastPlayer episode={episode} compact /><select aria-label={`${episode.title}の公開状態`} className="cms-inline-select" value={episode.status} onChange={e => setEpisodeStatus(episode, e.target.value)}><option value="draft">下書き</option><option value="private">非公開</option><option value="published">公開</option><option value="archived">アーカイブ</option></select></div></div>} />

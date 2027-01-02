@@ -1,4 +1,5 @@
 import { interactions, notifyOnAir } from "./discord";
+import { publicPages } from "./pages";
 import { publicSponsors, rightsBlock } from "./rights";
 import { publicPoll, recordAdmin } from "./polls";
 import { publicListener } from "./listener";
@@ -225,6 +226,7 @@ async function handle(r:Request,e:Env):Promise<Response>{
  }
  if(p==="/api/auth/logout"&&r.method==="POST"){const sid=await session(r,e);if(sid)await e.DB.prepare("DELETE FROM podcast_sessions WHERE sid=?").bind(sid).run();return j({ok:true});}
  if(p==="/api/discord/interactions"&&r.method==="POST")return interactions(r,e);
+ const sitePages=await publicPages(r,e,p);if(sitePages)return sitePages;
  const sponsors=await publicSponsors(r,e,p);if(sponsors)return sponsors;
  const poll=await publicPoll(r,e,u);if(poll)return poll;
  const listener=await publicListener(r,e,u);if(listener)return listener;
