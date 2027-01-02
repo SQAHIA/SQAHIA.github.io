@@ -31,3 +31,5 @@
 .cms-site .cms-media-ready strong { font-size: 15px; }
 .cms-site .cms-main h1 { font-size: clamp(2rem, 4vw, 3rem); line-height: 1.15; }
 .cms-site [data-page="upload"] .cms-panel > label { display: block; padding: 16px 24px 0; }
+.cms-site .cms-form label:has(> input[type="checkbox"]), .cms-site .cms-list > label { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; }
+.cms-site .cms-form label:has(> input[type="checkbox"]) > input { width: 20px; flex: 0 0 20px; margin: 0; }

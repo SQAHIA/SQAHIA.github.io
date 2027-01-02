@@ -1,4 +1,5 @@
 /** SQAHIA Digital global shell — warm editorial paper and precise cobalt accents. */
+import SAirInfoPage from "@/pages/SAirInfoPage";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
@@ -24,6 +25,7 @@ function Router() {
       <Route path="/road-to-incorporation" component={RoadToCorporation} />
       <Route path="/s-air" component={SAirPage} />
       <Route path="/s-air/epg" component={SAirEpgPage} />
+      <Route path="/s-air/info" component={SAirInfoPage} />
       <Route path="/podcast" component={() => <PodcastPublicPage />} />
       <Route path="/podcast/show/:slug" component={({ params }) => <PodcastPublicPage slug={params.slug} />} />
       <Route path="/podcast-cms" component={PodcastCmsPage} />

@@ -257,4 +257,11 @@ assert.match((await reply("onair")).data.content, /NOW ON AIR/);
 const modal = { type: 5, member: { user: { id: "7" } }, data: { custom_id: "letter", components: [{ components: [{ custom_id: "name", value: "d" }] }, { components: [{ custom_id: "body", value: "from discord" }] }] } };
 assert.equal((await (await interact(modal)).json() as any).data.flags, 64);
 assert.ok((await (await call("/api/podcast/messages")).json() as any[]).some(m => m.body === "from discord"));
+// 編集できるページ
+assert.equal((await post("/api/podcast/pages/terms", { title: "t", body: "b" }, "PUT")).status, 200);
+assert.equal((await post("/api/podcast/pages/support", { title: "c", body: "", url: "javascript:alert(1)" }, "PUT")).status, 400);
+token = "";
+assert.equal((await (await call("/api/podcast/pages")).json() as any[])[0].title, "t");
+assert.equal((await post("/api/podcast/pages/terms", { title: "x", body: "" }, "PUT")).status, 401);
+token = adminToken;
 console.log("Worker tests: OK");
